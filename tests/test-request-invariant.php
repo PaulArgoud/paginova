@@ -90,7 +90,7 @@ class Test_PChap_Request_Invariant extends PChap_UnitTestCase {
 			// Each subpage renders its own title, once, as the page heading.
 			$title_html = pchap_get_subpage_title_html( $titles[ $number - 1 ], pchap()->get_title_format( $number - 1 ) );
 			$this->assertSame( 1, substr_count( $html, '<h2>' . $title_html . '</h2>' ), "Heading of subpage {$number}: {$html}" );
-			$this->assertStringContainsString( '<span class="current" aria-current="page">' . $title_html . '</span>', $html, "Current TOC item of subpage {$number}." );
+			$this->assertStringContainsString( '<span aria-current="page" class="current">' . $title_html . '</span>', $html, "Current TOC item of subpage {$number}." );
 			$this->assertSame( 1, substr_count( $html, 'mpp-toc-container' ), 'One table of contents.' );
 
 			// Its own body only.

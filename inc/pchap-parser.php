@@ -49,6 +49,9 @@ class PChap_Parser {
 	/**
 	 * Block delimiter regex, copied from WP_Block_Parser::next_token() (WordPress 7.1).
 	 *
+	 * Finds the delimiters up to WordPress 7.1, and reads the delimiters found by
+	 * WP_Block_Processor from 7.2 (see tokenize_blocks()).
+	 *
 	 * @since 1.7.0
 	 * @var string
 	 */
@@ -546,10 +549,13 @@ class PChap_Parser {
 	/**
 	 * Tokenize block delimiters and pair openers with their closers.
 	 *
-	 * Matches one delimiter at a time, like WP_Block_Parser::next_token(), to keep the
-	 * memory use low on long posts.
+	 * Finds the same delimiters as the running WordPress: through WP_Block_Processor on
+	 * WordPress 7.2+, where a delimiter inside an HTML comment (after an unclosed "<!--")
+	 * is not a block; one regex match at a time before, like WP_Block_Parser::next_token(),
+	 * to keep the memory use low on long posts.
 	 *
 	 * @since 1.7.0
+	 * @since 2.3.1 Uses WP_Block_Processor on WordPress 7.2+.
 	 *
 	 * @param string $content The post content.
 	 * @return array List of tokens (start, end, name, raw_name, attrs, closer, void, pair).
@@ -557,40 +563,38 @@ class PChap_Parser {
 	 */
 	private static function tokenize_blocks( $content ) {
 		$tokens = array();
-		$offset = 0;
-		$length = strlen( $content );
 
-		while ( $offset < $length ) {
-			$next = strpos( $content, '<!--', $offset );
-			if ( false === $next ) {
-				break;
+		if ( self::uses_block_processor() ) {
+			// WordPress 7.2+: the delimiters core finds, each read with the regex below.
+			$processor = new WP_Block_Processor( $content );
+			while ( $processor->next_delimiter() ) {
+				$span = $processor->get_span();
+				if ( null === $span ) {
+					break;
+				}
+
+				$delimiter = substr( $content, $span->start, $span->length );
+				if ( 1 === preg_match( self::BLOCK_DELIMITER_REGEX, $delimiter, $match, PREG_OFFSET_CAPTURE ) && 0 === $match[0][1] && strlen( $match[0][0] ) === $span->length ) {
+					$tokens[] = self::make_block_token( $match, $span->start );
+				}
 			}
+		} else {
+			$offset = 0;
+			$length = strlen( $content );
 
-			if ( 1 !== preg_match( self::BLOCK_DELIMITER_REGEX, $content, $match, PREG_OFFSET_CAPTURE, $next ) ) {
-				break;
+			while ( $offset < $length ) {
+				$next = strpos( $content, '<!--', $offset );
+				if ( false === $next ) {
+					break;
+				}
+
+				if ( 1 !== preg_match( self::BLOCK_DELIMITER_REGEX, $content, $match, PREG_OFFSET_CAPTURE, $next ) ) {
+					break;
+				}
+
+				$tokens[] = self::make_block_token( $match, 0 );
+				$offset   = $match[0][1] + strlen( $match[0][0] );
 			}
-
-			$namespace = isset( $match['namespace'] ) && -1 !== $match['namespace'][1] ? $match['namespace'][0] : '';
-			$raw_name  = $namespace . $match['name'][0];
-			$name      = '' !== $namespace ? $raw_name : 'core/' . $raw_name;
-			$attrs     = '';
-
-			if ( 'multipage/subpage' === $name && isset( $match['attrs'] ) && -1 !== $match['attrs'][1] ) {
-				$attrs = $match['attrs'][0];
-			}
-
-			$tokens[] = array(
-				'start'    => $match[0][1],
-				'end'      => $match[0][1] + strlen( $match[0][0] ),
-				'raw_name' => $raw_name,
-				'name'     => $name,
-				'attrs'    => $attrs,
-				'closer'   => isset( $match['closer'] ) && '/' === $match['closer'][0],
-				'void'     => isset( $match['void'] ) && '/' === $match['void'][0],
-				'pair'     => null,
-			);
-
-			$offset = $match[0][1] + strlen( $match[0][0] );
 		}
 
 		// Pair openers and closers.
@@ -617,6 +621,53 @@ class PChap_Parser {
 		}
 
 		return $tokens;
+	}
+
+	/**
+	 * Whether block delimiters are found by WP_Block_Processor, as WP_Block_Parser does
+	 * since WordPress 7.2.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @return bool
+	 */
+	public static function uses_block_processor() {
+		return class_exists( 'WP_Block_Processor' )
+			&& isset( $GLOBALS['wp_version'] ) && is_string( $GLOBALS['wp_version'] )
+			&& version_compare( $GLOBALS['wp_version'], '7.2-alpha', '>=' );
+	}
+
+	/**
+	 * Build a block token from a BLOCK_DELIMITER_REGEX match.
+	 *
+	 * @since 2.3.1
+	 *
+	 * @param array $found  Match, captured with PREG_OFFSET_CAPTURE.
+	 * @param int   $offset Offset of the matched text in the post content.
+	 * @return array Token (start, end, name, raw_name, attrs, closer, void, pair).
+	 */
+	private static function make_block_token( $found, $offset ) {
+		$namespace = isset( $found['namespace'] ) && -1 !== $found['namespace'][1] ? $found['namespace'][0] : '';
+		$raw_name  = $namespace . $found['name'][0];
+		$name      = '' !== $namespace ? $raw_name : 'core/' . $raw_name;
+		$attrs     = '';
+
+		if ( 'multipage/subpage' === $name && isset( $found['attrs'] ) && -1 !== $found['attrs'][1] ) {
+			$attrs = $found['attrs'][0];
+		}
+
+		$start = $offset + $found[0][1];
+
+		return array(
+			'start'    => $start,
+			'end'      => $start + strlen( $found[0][0] ),
+			'raw_name' => $raw_name,
+			'name'     => $name,
+			'attrs'    => $attrs,
+			'closer'   => isset( $found['closer'] ) && '/' === $found['closer'][0],
+			'void'     => isset( $found['void'] ) && '/' === $found['void'][0],
+			'pair'     => null,
+		);
 	}
 
 	/**
@@ -877,9 +928,11 @@ class PChap_Parser {
 	 * raw-text title "a < b & c"), which made such titles fall back to "Page N". The
 	 * values are never output as is: titles are sanitized for their output context by
 	 * pchap_get_subpage_title_html() / pchap_get_subpage_title_text() ('text' format, where
-	 * a stray "<" is text), slugs by sanitize_title().
+	 * a stray "<" is text), slugs by sanitize_title(). Escapes are decoded like core
+	 * (see decode_shortcode_att()).
 	 *
 	 * @since 1.7.0
+	 * @since 2.3.1 A hex or octal escape decoding to <, >, " or ' gives a character reference.
 	 *
 	 * @param string $text Attribute text of the shortcode.
 	 * @return array Named attributes (lowercase keys) and positional values.
@@ -907,21 +960,63 @@ class PChap_Parser {
 
 		foreach ( $matches as $m ) {
 			if ( ! empty( $m[1] ) ) {
-				$atts[ strtolower( $m[1] ) ] = stripcslashes( $m[2] );
+				$atts[ strtolower( $m[1] ) ] = self::decode_shortcode_att( $m[2] );
 			} elseif ( ! empty( $m[3] ) ) {
-				$atts[ strtolower( $m[3] ) ] = stripcslashes( $m[4] );
+				$atts[ strtolower( $m[3] ) ] = self::decode_shortcode_att( $m[4] );
 			} elseif ( ! empty( $m[5] ) ) {
-				$atts[ strtolower( $m[5] ) ] = stripcslashes( $m[6] );
+				$atts[ strtolower( $m[5] ) ] = self::decode_shortcode_att( $m[6] );
 			} elseif ( isset( $m[7] ) && strlen( $m[7] ) ) {
-				$atts[] = stripcslashes( $m[7] );
+				$atts[] = self::decode_shortcode_att( $m[7] );
 			} elseif ( isset( $m[8] ) && strlen( $m[8] ) ) {
-				$atts[] = stripcslashes( $m[8] );
+				$atts[] = self::decode_shortcode_att( $m[8] );
 			} elseif ( isset( $m[9] ) ) {
-				$atts[] = stripcslashes( $m[9] );
+				$atts[] = self::decode_shortcode_att( $m[9] );
 			}
 		}
 
 		return $atts;
+	}
+
+	/**
+	 * Decode the escapes of a [nextpage] attribute value.
+	 *
+	 * Like stripcslashes(), except that a hex or octal escape that decodes to <, >, " or '
+	 * gives &lt;, &gt;, &quot; or &#039;, as core shortcode_parse_atts() does since
+	 * WordPress 7.1.5 and 7.2 (whatever the running version, as a hardening).
+	 *
+	 * @since 2.3.1
+	 *
+	 * @param string $value Raw attribute value.
+	 * @return string
+	 */
+	private static function decode_shortcode_att( $value ) {
+		if ( false === strpos( $value, '\\' ) ) {
+			return $value;
+		}
+
+		$decoded = preg_replace_callback(
+			'/\\\\(?:x[0-9A-Fa-f]{1,2}|[0-7]{1,3}|.)/s',
+			static function ( $matches ) {
+				$char = stripcslashes( $matches[0] );
+
+				// A two-byte escape cannot decode to a structural character that the raw value lacks.
+				if ( 2 === strlen( $matches[0] ) ) {
+					return $char;
+				}
+
+				$structural = array(
+					'<' => '&lt;',
+					'>' => '&gt;',
+					'"' => '&quot;',
+					"'" => '&#039;',
+				);
+
+				return isset( $structural[ $char ] ) ? $structural[ $char ] : $char;
+			},
+			$value
+		);
+
+		return null === $decoded ? stripcslashes( $value ) : $decoded;
 	}
 
 	/**

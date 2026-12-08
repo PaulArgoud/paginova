@@ -6,7 +6,7 @@ Thank you for your interest in contributing to Paginova (named Post Chapters up 
 
 | Tool | Version | Used for |
 |------|---------|----------|
-| WordPress | 6.3+ (tested up to 7.1.4) | Runtime |
+| WordPress | 6.3+ (tested up to 7.2) | Runtime |
 | PHP | 7.4–8.4 | Runtime, Composer tools |
 | Composer | 2.x | PHPCS, WPCS, PHPCompatibilityWP, PHPUnit (dev only) |
 | Node.js | 22.13+ | `@wordpress/env` 12 (wp-env) |
@@ -27,7 +27,7 @@ The plugin has no JavaScript or CSS build step: `blocks/subpage/index.js` is pla
    ```bash
    composer install
    ```
-4. Start WordPress (7.1.4, PHP 8.4, `WP_DEBUG` and `SCRIPT_DEBUG` off, see `.wp-env.json`):
+4. Start WordPress (7.2, PHP 8.4, `WP_DEBUG` and `SCRIPT_DEBUG` off, see `.wp-env.json`):
    ```bash
    npx @wordpress/env@12 start
    ```
@@ -110,7 +110,7 @@ npx @wordpress/env@12 run cli --env-cwd=wp-content/plugins/paginova vendor/bin/p
 - Content cases shared by several tests live in `PChap_Test_Corpus` (`tests/includes/class-pchap-test-corpus.php`); add a case there when you fix a parsing bug
 - Splitting changes must keep every page balanced (tags and block delimiters) and must not leave empty elements: see `tests/test-split-html.php` and `tests/test-request-invariant.php`
 - Many sites run a persistent object cache. CI runs the suite once more with Redis (Redis Object Cache drop-in): to do the same locally, start a Redis container on the wp-env network (`docker network ls` shows `wp-env-paginova-…_default`; `docker run -d --name pchap-redis --network <network> --network-alias redis redis:7-alpine`), put `{ "config": { "WP_REDIS_HOST": "redis" } }` in `.wp-env.override.json`, run `npx @wordpress/env@12 start --update`, then in the `cli` container `wp plugin install redis-cache` and copy `wp-content/plugins/redis-cache/includes/object-cache.php` to `wp-content/object-cache.php`
-- CI runs the suite on WordPress 6.3 / PHP 7.4, WordPress 7.1.4 / PHP 7.4 and WordPress 7.1.4 / PHP 8.4. To reproduce a pair locally, set `WP_ENV_CORE` (e.g. `https://downloads.wordpress.org/release/wordpress-6.3.zip`) and `WP_ENV_PHP_VERSION` before `npx @wordpress/env@12 start`
+- CI runs the suite on WordPress 6.3 / PHP 7.4, WordPress 7.2 / PHP 7.4 and WordPress 7.2 / PHP 8.4. To reproduce a pair locally, set `WP_ENV_CORE` (e.g. `https://downloads.wordpress.org/release/wordpress-6.3.zip`) and `WP_ENV_PHP_VERSION` before `npx @wordpress/env@12 start`
 
 Also check your change by hand in the browser: the block editor, the classic editor (Classic Editor plugin), a block theme (Twenty Twenty-Five) and a classic theme (Twenty Twenty-One).
 

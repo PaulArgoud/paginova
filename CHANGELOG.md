@@ -5,6 +5,21 @@ All notable changes to Paginova (named Multipage, slug `sgr-nextpage-titles`, up
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.1] - 2026-12-08
+
+Compatibility with **WordPress 7.2**. No database upgrade.
+
+### Changed
+
+- Tested up to WordPress 7.2 (PHP 7.4 to 8.4), with Ipsum, its new default theme, and Twenty Twenty-Five; CI runs PHPUnit on WordPress 6.3 / PHP 7.4, 7.2 / PHP 7.4 and 7.2 / PHP 8.4. Checked on 7.2: the Chapter block in the iframed editor, the Chapters panel in the DataForm inspector, the TinyMCE button of the Classic block, the settings screens, the `/random/` endpoint (never a chapter, it redirects to page 1) and the five SEO plugins (`bin/check-seo.sh`: Yoast SEO 29.0, Rank Math 1.0.284, SEOPress 10.4, All in One SEO 5.0.6.2, The SEO Framework 5.2.3)
+- On WordPress 7.2+, block delimiters are found by `WP_Block_Processor`, like `WP_Block_Parser` now does: a delimiter inside an HTML comment (after an unclosed `<!--`) is no longer a block, so it no longer starts a chapter. Up to 7.1 the regex of core is still used, so the chapters match the block parsing of the running version. The parse cache key depends on the mode (`PChap_Parser::uses_block_processor()`)
+- `[nextpage]` attribute escapes are decoded like `shortcode_parse_atts()` since WordPress 7.1.5 and 7.2, on every version: a hex or octal escape that decodes to `<`, `>`, `"` or `'` gives `&lt;`, `&gt;`, `&quot;` or `&#039;`
+- The current item of the table of contents and the two `<nav>` elements print their attributes in alphabetical order (`<span aria-current="page" class="current">`, `<nav aria-label="..." class="...">`), the order of the HTML API `wp_kses()` that WordPress 7.2 enables by default, so the output is the same on every version. Code matching the old order in the HTML must be updated
+
+### Fixed
+
+- `pchap_get_subpage_title_html()`: script and style elements are removed with their content (as by `pchap_get_subpage_title_text()`), and when `wp_kses()` leaves no text while the plain-text title has some (WordPress 7.2 drops foreign content such as `<svg>` with its text), the escaped plain-text title is used: a chapter title no longer renders as an empty link
+
 ## [2.3.0] - 2026-11-14
 
 The data of the plugin take Paginova names, at the request of the WordPress.org plugin review team (the `mpp` prefix inherited from Multipage is too short). Content needs no change; the settings are moved and the chapter index is rebuilt in the background.

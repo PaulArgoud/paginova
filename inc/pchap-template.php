@@ -84,7 +84,13 @@ function pchap_encode_title_stray_lt( $title ) {
  * are kept, a small inline allowlist of tags is kept, everything else is stripped
  * ('html') or shown as text ('text').
  *
+ * Script and style elements are dropped with their content, as by
+ * pchap_get_subpage_title_text(). If wp_kses() leaves no text while the plain-text title
+ * has some (WordPress 7.2+ drops foreign content such as an unclosed <svg> with its
+ * text), the escaped plain-text title is returned, so a title never renders empty.
+ *
  * @since 1.7.0
+ * @since 2.3.1 Drops script and style content; falls back to the plain-text title.
  *
  * @param mixed  $title  The subpage title.
  * @param string $format Optional. 'html' (block titles, default) or 'text' (shortcode titles).
@@ -100,7 +106,22 @@ function pchap_get_subpage_title_html( $title, $format = 'html' ) {
 		$title = pchap_encode_title_stray_lt( $title );
 	}
 
-	return trim( force_balance_tags( wp_kses( $title, pchap_get_subpage_title_allowed_html() ) ) );
+	// Same pattern as wp_strip_all_tags().
+	$stripped = preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $title );
+	if ( null !== $stripped ) {
+		$title = $stripped;
+	}
+
+	$html = trim( force_balance_tags( wp_kses( $title, pchap_get_subpage_title_allowed_html() ) ) );
+
+	if ( '' === trim( wp_strip_all_tags( $html ) ) ) {
+		$text = pchap_get_subpage_title_text( $title );
+		if ( '' !== $text ) {
+			return esc_html( $text );
+		}
+	}
+
+	return $html;
 }
 
 /**
@@ -374,7 +395,7 @@ function pchap_toc( $multipage, $args = '' ) {
 			$link = pchap_link_page( $i ) . $safe_title . '</a>';
 			$row .= $r['link_before'] . $link . $r['link_after'];
 		} else {
-			$row .= '<span class="current" aria-current="page">' . $safe_title . '</span>';
+			$row .= '<span aria-current="page" class="current">' . $safe_title . '</span>';
 		}
 		$row .= $r['row_after'];
 

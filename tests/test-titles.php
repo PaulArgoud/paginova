@@ -37,7 +37,10 @@ class Test_PChap_Titles extends PChap_UnitTestCase {
 		return array(
 			'html entity kept'           => array( 'Tom &amp; Jerry', 'html', 'Tom &amp; Jerry' ),
 			'html inline tag kept'       => array( '<strong>b</strong> and <em>i</em>', 'html', '<strong>b</strong> and <em>i</em>' ),
-			'html script stripped'       => array( '<script>alert(1)</script>Evil', 'html', 'alert(1)Evil' ),
+			'html script stripped'       => array( '<script>alert(1)</script>Evil', 'html', 'Evil' ),
+			'html style stripped'        => array( '<style>p{}</style>Evil', 'html', 'Evil' ),
+			'html foreign content'       => array( '<svg onload=alert(1)>Evil', 'html', 'Evil' ),
+			'html only markup'           => array( '<svg></svg>', 'html', '' ),
 			'html unclosed tag balanced' => array( '<strong>bold', 'html', '<strong>bold</strong>' ),
 			'html attribute stripped'    => array( '<span onclick="alert(1)">x</span>', 'html', '<span>x</span>' ),
 			'text raw lt and amp'        => array( 'a < b & c', 'text', 'a &lt; b &amp; c' ),
@@ -139,7 +142,7 @@ class Test_PChap_Titles extends PChap_UnitTestCase {
 
 		$html = $this->render_subpage( $post_id, 2 );
 		$this->assertSame( 'a &lt; b &amp; c', $this->heading( $html ) );
-		$this->assertStringContainsString( '<span class="current" aria-current="page">a &lt; b &amp; c</span>', $html );
+		$this->assertStringContainsString( '<span aria-current="page" class="current">a &lt; b &amp; c</span>', $html );
 
 		$title = wp_get_document_title();
 		$this->assertStringContainsString( 'a < b & c', html_entity_decode( $title, ENT_QUOTES, 'UTF-8' ) );
