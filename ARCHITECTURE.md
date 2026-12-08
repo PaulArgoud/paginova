@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the internal structure and data flow of the Paginova plugin (version 2.3.1, slug `paginova`), named Multipage (`sgr-nextpage-titles`) up to 1.7.1 and Post Chapters (`post-chapters`) from 2.0.0 to 2.1.0.
+This document describes the internal structure and data flow of the Paginova plugin (version 2.3.2, slug `paginova`), named Multipage (`sgr-nextpage-titles`) up to 1.7.1 and Post Chapters (`post-chapters`) from 2.0.0 to 2.1.0.
 
 ## File Tree
 
@@ -99,7 +99,7 @@ paginova/                            # Plugin folder (repository clone and relea
 1. WordPress loads paginova.php
    │
    ├── pchap_is_post_chapters_active()? → only an admin notice, nothing else is declared
-   ├── Defines PCHAP_VERSION ('2.3.1') and PCHAP__PLUGIN_FILE
+   ├── Defines PCHAP_VERSION ('2.3.2') and PCHAP__PLUGIN_FILE
    ├── pchap_is_multipage_active()? → only an admin notice, nothing else is loaded
    ├── require class-pchap.php
    └── pchap() → PChap::instance()

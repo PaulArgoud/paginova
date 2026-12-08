@@ -1,6 +1,6 @@
 # Paginova for WordPress
 
-[![Version](https://img.shields.io/badge/version-2.3.1-blue.svg)](https://github.com/PaulArgoud/paginova/releases/tag/2.3.1)
+[![Version](https://img.shields.io/badge/version-2.3.2-blue.svg)](https://github.com/PaulArgoud/paginova/releases/tag/2.3.2)
 [![WordPress.org](https://img.shields.io/wordpress/plugin/v/paginova.svg?label=wordpress.org)](https://wordpress.org/plugins/paginova/)
 [![CI](https://github.com/PaulArgoud/paginova/actions/workflows/ci.yml/badge.svg)](https://github.com/PaulArgoud/paginova/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
