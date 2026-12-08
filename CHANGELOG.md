@@ -5,6 +5,12 @@ All notable changes to Paginova (named Multipage, slug `sgr-nextpage-titles`, up
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The table of contents in the `top-right` (default) and `top-left` positions floated to the edge of the content area instead of the edge of the column of text, in themes that center the blocks of the content in a narrower column (block themes such as Ipsum and Twenty Twenty-Five, classic themes such as Twenty Twenty-One): on a wide screen it stood beside the text, out of the column. `pchap_toc()` now wraps these two positions in a `div.mpp-toc-float`, which the theme places in the column like any block, and the table of contents floats inside it. Its gap with the text, removed by the `auto !important` margins of the constrained layout, is back. Code matching the HTML of the table of contents must allow for the wrapper; `.mpp-toc-container` is unchanged
+
 ## [2.3.1] - 2026-12-08
 
 Compatibility with **WordPress 7.2**. No database upgrade.

@@ -464,7 +464,7 @@ The "Subpage" block (`multipage/subpage`) lives in `blocks/subpage/` and needs n
 
 The handle is `{theme}-paginova` for a theme file, `paginova` for the plugin file.
 
-The styles use `rem` and reset the typography of `.mpp-toc-container` and `.mpp-post-navigation`. In the RTL file, the `top-left` / `top-right` TOC positions keep their physical side. The admin stylesheet is `admin/css/paginova-admin[-rtl][.min].css` (handle `paginova-admin`).
+The styles use `rem` and reset the typography of `.mpp-toc-container` and `.mpp-post-navigation`. In the RTL file, the `top-left` / `top-right` TOC positions keep their physical side. These two floating positions are wrapped by `pchap_toc()` in a `div.mpp-toc-float` (with the position class): themes give the blocks of the content the width and the centering of the column of text (`max-width` and `auto` side margins, from the constrained layout of block themes or the theme's own CSS), which a float ignores, so the wrapper takes the column and the table of contents floats at its edge instead of the edge of the content area. The admin stylesheet is `admin/css/paginova-admin[-rtl][.min].css` (handle `paginova-admin`).
 
 ## Translations
 
