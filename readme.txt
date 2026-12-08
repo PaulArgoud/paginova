@@ -4,7 +4,7 @@ Tags: chapters, pagination, nextpage, page break, long posts
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.1
+Stable tag: 2.3.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -108,6 +108,11 @@ WordPress redirects the visitor to the first page of the post, as it does for po
 
 == Changelog ==
 
+= 2.3.2 =
+Release Date: December 8th, 2026
+
+* Fixed: the table of contents on the right (default) or on the left stood beside the text, out of the column, on wide screens with themes that center the text in a narrower column (Ipsum, Twenty Twenty-Five, Twenty Twenty-One...). It now stays at the edge of the column, with its gap to the text.
+
 = 2.3.1 =
 Release Date: December 8th, 2026
 
@@ -182,6 +187,9 @@ Multipage by Sergio De Falco, on WordPress.org.
 The full history is in [CHANGELOG.md](https://github.com/PaulArgoud/paginova/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 2.3.2 =
+The table of contents on the right or on the left stays in the column of text on wide screens. Code matching its HTML must allow for the new div.mpp-toc-float wrapper.
 
 = 2.3.1 =
 Compatibility with WordPress 7.2: chapter titles never render empty, and chapters follow the block parsing of WordPress 7.2.
