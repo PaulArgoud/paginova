@@ -2,9 +2,9 @@
 Contributors: nightangel
 Tags: chapters, pagination, nextpage, page break, long posts
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -81,7 +81,7 @@ Yes: Yoast SEO, Rank Math, SEOPress, All in One SEO and The SEO Framework. On ch
 
 = Which plugins is it tested with? =
 
-On WordPress 7.1.4 with Twenty Twenty-Five, in November 2026: Yoast SEO 28.8, Rank Math 1.0.281, SEOPress 10.4, All in One SEO 5.0.5, The SEO Framework 5.2.0 and Redis Object Cache 3.0.0 (with Redis 7). With each SEO plugin, a chapter has its own title, canonical URL and Open Graph URL, one pair of `rel=prev` / `rel=next` links, and is not set to `noindex` as a "paginated page". The WordPress core sitemap works as before. Custom post types, flat or hierarchical, work like posts. Elementor 4.4.0 works with its Canvas and Full Width templates for posts written in the block or classic editor; posts built with the Elementor editor are not split (see the next question). Divi, Beaver Builder, Bricks, Elementor Pro theme templates and e-commerce templates that render the post content themselves are not tested. If a plugin misbehaves with a chapter, please open an issue on [GitHub](https://github.com/PaulArgoud/paginova/issues).
+On WordPress 7.2 with Ipsum and Twenty Twenty-Five, in December 2026: Yoast SEO 29.0, Rank Math 1.0.284, SEOPress 10.4, All in One SEO 5.0.6.2 and The SEO Framework 5.2.3. On WordPress 7.1.4, in November 2026: Redis Object Cache 3.0.0 (with Redis 7) and Elementor 4.4.0. With each SEO plugin, a chapter has its own title, canonical URL and Open Graph URL, one pair of `rel=prev` / `rel=next` links, and is not set to `noindex` as a "paginated page". The WordPress core sitemap works as before. Custom post types, flat or hierarchical, work like posts. Elementor works with its Canvas and Full Width templates for posts written in the block or classic editor; posts built with the Elementor editor are not split (see the next question). Divi, Beaver Builder, Bricks, Elementor Pro theme templates and e-commerce templates that render the post content themselves are not tested. If a plugin misbehaves with a chapter, please open an issue on [GitHub](https://github.com/PaulArgoud/paginova/issues).
 
 = Does it work with custom post types? =
 
@@ -107,6 +107,17 @@ WordPress redirects the visitor to the first page of the post, as it does for po
 4. The Chapters panel of the editor: the chapters of the post, and the button that turns its headings into chapters.
 
 == Changelog ==
+
+= 2.3.1 =
+Release Date: December 8th, 2026
+
+Compatibility with WordPress 7.2.
+
+* Tested up to WordPress 7.2, with its new default theme Ipsum.
+* A chapter title made only of markup that WordPress 7.2 removes (such as an SVG) no longer shows an empty link in the table of contents and the navigation; script and style code in a title is removed with its content.
+* With WordPress 7.2, a Chapter block written inside an HTML comment no longer starts a chapter, as WordPress no longer reads it as a block.
+* Classic `[nextpage]` titles decode escapes like WordPress 7.1.5 and 7.2: an escaped `<`, `>` or quote stays text.
+* The table of contents and the navigation print their attributes in the order WordPress 7.2 uses, so the HTML is the same on every version.
 
 = 2.3.0 =
 Release Date: November 14th, 2026
@@ -171,6 +182,9 @@ Multipage by Sergio De Falco, on WordPress.org.
 The full history is in [CHANGELOG.md](https://github.com/PaulArgoud/paginova/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 2.3.1 =
+Compatibility with WordPress 7.2: chapter titles never render empty, and chapters follow the block parsing of WordPress 7.2.
 
 = 2.3.0 =
 Settings are moved to new option names and the chapter index is rebuilt in the background. Code reading the `mpp-*` options or the `_mpp_data` meta directly must use the `pchap-*` and `_pchap_data` names.

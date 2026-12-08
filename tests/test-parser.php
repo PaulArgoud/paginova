@@ -498,4 +498,38 @@ class Test_PChap_Parser extends PChap_UnitTestCase {
 		$this->assertCount( 2, $parsed['pages'] );
 		$this->assertStringContainsString( 'Body', $parsed['pages'][1]['content'] );
 	}
+
+	/**
+	 * Escapes in [nextpage] attributes are decoded like core shortcode_parse_atts()
+	 * (WordPress 7.1.5+): a hex or octal escape never decodes to a structural character.
+	 */
+	public function test_shortcode_attribute_escapes() {
+		$parsed = PChap_Parser::parse( "Intro\n\n[nextpage title=\"\\x3cb\\x3eBold\\074/b\\076 \\101\\x42\"]\n\nA\n\n[nextpage title='It\\x27s']\n\nB" );
+
+		$this->assertSame( array( '%%intro%%', '&lt;b&gt;Bold&lt;/b&gt; AB', 'It&#039;s' ), $this->titles( $parsed ) );
+		$this->assertSame( '&lt;b&gt;Bold&lt;/b&gt; AB', pchap_get_subpage_title_html( $parsed['pages'][1]['title'], 'text' ) );
+	}
+
+	/**
+	 * The parser finds the subpage blocks that the running WordPress finds: from 7.2, a
+	 * delimiter inside an HTML comment (after an unclosed "<!--") is not a block.
+	 */
+	public function test_block_delimiter_inside_html_comment_follows_core() {
+		$content = "<!-- wp:paragraph -->\n<p>Intro</p>\n<!-- /wp:paragraph -->\n\n<!-- note <!-- wp:multipage/subpage {\"title\":\"Hidden\"} /-->\n\n<!-- wp:paragraph -->\n<p>A</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:multipage/subpage {\"title\":\"Real\"} /-->\n\n<!-- wp:paragraph -->\n<p>B</p>\n<!-- /wp:paragraph -->";
+
+		$core = 0;
+		foreach ( parse_blocks( $content ) as $block ) {
+			if ( 'multipage/subpage' === $block['blockName'] ) {
+				++$core;
+			}
+		}
+
+		$parsed = PChap_Parser::parse( $content );
+
+		$this->assertSame( $core, count( $parsed['pages'] ) - 1, 'Same subpage blocks as parse_blocks().' );
+		$this->assertSame(
+			PChap_Parser::uses_block_processor() ? array( '%%intro%%', 'Real' ) : array( '%%intro%%', 'Hidden', 'Real' ),
+			$this->titles( $parsed )
+		);
+	}
 }

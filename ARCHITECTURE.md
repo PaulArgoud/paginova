@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the internal structure and data flow of the Paginova plugin (version 2.3.0, slug `paginova`), named Multipage (`sgr-nextpage-titles`) up to 1.7.1 and Post Chapters (`post-chapters`) from 2.0.0 to 2.1.0.
+This document describes the internal structure and data flow of the Paginova plugin (version 2.3.1, slug `paginova`), named Multipage (`sgr-nextpage-titles`) up to 1.7.1 and Post Chapters (`post-chapters`) from 2.0.0 to 2.1.0.
 
 ## File Tree
 
@@ -89,7 +89,7 @@ paginova/                            # Plugin folder (repository clone and relea
 ├── composer.json / composer.lock    # Dev-only tools: PHPCS + WPCS, PHPCompatibilityWP, PHPUnit
 ├── phpcs.xml.dist                   # Coding standards ruleset
 ├── phpunit.xml.dist                 # PHPUnit configuration (strict: notices/deprecations fail)
-├── .wp-env.json                     # wp-env (single environment, tests run in its cli container): WordPress 7.1.4, PHP 8.4
+├── .wp-env.json                     # wp-env (single environment, tests run in its cli container): WordPress 7.2, PHP 8.4
 └── .distignore / .gitattributes     # Files kept out of the release zip / git archive
 ```
 
@@ -99,7 +99,7 @@ paginova/                            # Plugin folder (repository clone and relea
 1. WordPress loads paginova.php
    │
    ├── pchap_is_post_chapters_active()? → only an admin notice, nothing else is declared
-   ├── Defines PCHAP_VERSION ('2.3.0') and PCHAP__PLUGIN_FILE
+   ├── Defines PCHAP_VERSION ('2.3.1') and PCHAP__PLUGIN_FILE
    ├── pchap_is_multipage_active()? → only an admin notice, nothing else is loaded
    ├── require class-pchap.php
    └── pchap() → PChap::instance()
@@ -254,7 +254,7 @@ array(
 PChap_Parser::parse($content)
 │
 ├── Bail out when the content contains neither "wp:multipage/subpage" nor "[nextpage"
-├── tokenize_blocks()   → block delimiters (WP_Block_Parser regex), openers paired with closers
+├── tokenize_blocks()   → block delimiters (WP_Block_Processor on WordPress 7.2+, the WP_Block_Parser regex before), openers paired with closers
 ├── find_markers()      → one linear forward scan, in document order:
 │   ├── multipage/subpage blocks (with or without JSON attributes, self-closing form);
 │   │   the [nextpage] shortcode saved inside the block is part of the block
@@ -278,7 +278,7 @@ PChap_Parser::parse($content)
 └── Slugs: "slug" attribute, else sanitize_title( title ), else "page-N"; duplicates get -1, -2...
 ```
 
-Titles come from the block JSON `title` attribute (a RichText string, HTML-encoded) or from the shortcode `title` attribute (raw text, parsed like `shortcode_parse_atts()` but without its rejection of an unclosed `<`). A missing, `false` or empty title gives an empty title.
+Titles come from the block JSON `title` attribute (a RichText string, HTML-encoded) or from the shortcode `title` attribute (raw text, parsed like `shortcode_parse_atts()`, escapes decoded as in WordPress 7.1.5+, but without its rejection of an unclosed `<`). A missing, `false` or empty title gives an empty title.
 
 Related methods:
 
@@ -291,7 +291,7 @@ Related methods:
 
 | Format | Used for | `pchap_get_subpage_title_html()` | `pchap_get_subpage_title_text()` |
 |--------|----------|-------------------------------|-------------------------------|
-| `html` | Block titles, translated fallbacks | `wp_kses()` with the inline allowlist (`pchap_get_subpage_title_allowed_html()`: strong, b, em, i, code, mark, sub, sup, s, span), `force_balance_tags()`, no double encoding | Tags stripped, entities decoded, whitespace collapsed (not escaped) |
+| `html` | Block titles, translated fallbacks | Script and style elements removed with their content, then `wp_kses()` with the inline allowlist (`pchap_get_subpage_title_allowed_html()`: strong, b, em, i, code, mark, sub, sup, s, span), `force_balance_tags()`, no double encoding; the escaped plain-text title if `wp_kses()` leaves no text (WordPress 7.2 drops foreign content such as `<svg>`) | Tags stripped, entities decoded, whitespace collapsed (not escaped) |
 | `text` | Titled `[nextpage]` shortcodes | Same, after encoding every `<` that does not start an allowed tag | Same, after the same encoding |
 
 `PChap::get_title_format( $index )` returns the format of a page. The intro is titled "Intro" and untitled pages "Chapter N" (`pchap_untitled_subpage_title`), both translated.
@@ -494,6 +494,6 @@ The styles use `rem` and reset the typography of `.mpp-toc-container` and `.mpp-
 
 - PHPUnit 9.6 integration tests on the WordPress test library (`tests/`), run inside wp-env (`composer test:wp-env`). `PChap_UnitTestCase` resets the `PChap` singleton between simulated requests and provides helpers such as `go_to_subpage()` and `render_subpage()`; `PChap_Test_Corpus` holds real-world contents with their expected pages
 - `phpcs.xml.dist`: WordPress + PHPCompatibilityWP, PHP 7.4+, WordPress 6.3+, text domain `paginova`, prefixes `pchap` and `pchap_`
-- CI (`.github/workflows/ci.yml`): PHP lint 7.4–8.4, PHPCS, i18n check, PHPUnit on WordPress 6.3 / PHP 7.4, 7.1.4 / PHP 7.4 and 7.1.4 / PHP 8.4, release zip
+- CI (`.github/workflows/ci.yml`): PHP lint 7.4–8.4, PHPCS, i18n check, PHPUnit on WordPress 6.3 / PHP 7.4, 7.2 / PHP 7.4 and 7.2 / PHP 8.4, release zip
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the commands.

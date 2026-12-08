@@ -116,9 +116,9 @@ jobs:
           - wp: '6.3'
             php: '7.4'
           # Latest WordPress on the minimum and the latest supported PHP.
-          - wp: '7.1.4'
+          - wp: '7.2'
             php: '7.4'
-          - wp: '7.1.4'
+          - wp: '7.2'
             php: '8.4'
     env:
       # Override "core" and "phpVersion" of .wp-env.json.

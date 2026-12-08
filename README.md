@@ -1,12 +1,12 @@
 # Paginova for WordPress
 
-[![Version](https://img.shields.io/badge/version-2.3.0-blue.svg)](https://github.com/PaulArgoud/paginova/releases/tag/2.3.0)
+[![Version](https://img.shields.io/badge/version-2.3.1-blue.svg)](https://github.com/PaulArgoud/paginova/releases/tag/2.3.1)
 [![WordPress.org](https://img.shields.io/wordpress/plugin/v/paginova.svg?label=wordpress.org)](https://wordpress.org/plugins/paginova/)
 [![CI](https://github.com/PaulArgoud/paginova/actions/workflows/ci.yml/badge.svg)](https://github.com/PaulArgoud/paginova/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![WordPress](https://img.shields.io/badge/WordPress-6.3%2B-0073aa.svg)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-7.4%E2%80%938.4-777BB4.svg)](https://www.php.net/)
-[![Tested up to](https://img.shields.io/badge/tested%20up%20to-WordPress%207.1.4-0073aa.svg)](https://wordpress.org/)
+[![Tested up to](https://img.shields.io/badge/tested%20up%20to-WordPress%207.2-0073aa.svg)](https://wordpress.org/)
 
 Split your long WordPress posts into chapters, each on its own page with its own title, and add an automatic table of contents.
 
@@ -33,23 +33,23 @@ Paginova is the new name of **Post Chapters** (2.0.0 to 2.1.0), itself the conti
 
 | Requirement | Minimum | Tested up to |
 |-------------|---------|--------------|
-| WordPress   | 6.3     | 7.1.4        |
+| WordPress   | 6.3     | 7.2          |
 | PHP         | 7.4     | 8.4          |
 
 ## Compatibility
 
-Tested on WordPress 7.1.4 with Twenty Twenty-Five, with the plugins below on 2026-11-09. Each SEO plugin is installed from WordPress.org and checked by [`bin/check-seo.sh`](bin/check-seo.sh), which runs before a release.
+Tested on WordPress 7.2 with Ipsum and Twenty Twenty-Five on 2026-12-08 (SEO plugins, core sitemap, custom post types), and on WordPress 7.1.4 with Twenty Twenty-Five on 2026-11-09 (Redis Object Cache, Elementor). Each SEO plugin is installed from WordPress.org and checked by [`bin/check-seo.sh`](bin/check-seo.sh), which runs before a release.
 
 | Plugin | Tested version | What Paginova does with it |
 |--------|----------------|----------------------------|
-| [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/) | 28.8 | Chapter title in the title and the social titles, canonical, `og:url` and schema `url` of each chapter |
-| [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) | 1.0.281 | Chapter title in the title (even with the default title template) and the social titles |
+| [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/) | 29.0 | Chapter title in the title and the social titles, canonical, `og:url` and schema `url` of each chapter |
+| [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) | 1.0.284 | Chapter title in the title (even with the default title template) and the social titles |
 | [SEOPress](https://wordpress.org/plugins/wp-seopress/) | 10.4 | Chapter title in the titles, canonical of each chapter |
-| [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/) | 5.0.5 | Chapter title instead of "Page N"; chapters keep the robots of their post instead of AIOSEO's default `noindex` for paginated pages |
-| [The SEO Framework](https://wordpress.org/plugins/autodescription/) | 5.2.0 | Chapter title instead of "Page N" in the title and the social titles |
+| [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/) | 5.0.6.2 | Chapter title instead of "Page N"; chapters keep the robots of their post instead of AIOSEO's default `noindex` for paginated pages |
+| [The SEO Framework](https://wordpress.org/plugins/autodescription/) | 5.2.3 | Chapter title instead of "Page N" in the title and the social titles |
 | [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) | 3.0.0, Redis 7 | Parsed chapters are cached in the object cache; settings and edited content are seen on the next request. The test suite also runs on it in CI |
 | [Elementor](https://wordpress.org/plugins/elementor/) | 4.4.0 | Posts written in the block or classic editor and shown with Elementor's Canvas or Full Width templates are split as usual. A post **built with the Elementor editor** is not split: Elementor renders the whole post on every page, which would make the chapters copies of each other, so the plugin steps aside |
-| WordPress core sitemap | 7.1.4 | `wp-sitemap.xml` works as before; it lists the post, not its chapters |
+| WordPress core sitemap | 7.2 | `wp-sitemap.xml` works as before; it lists the post, not its chapters |
 | Custom post types | | Flat and hierarchical types, with their own URL base or plain permalinks (covered by the test suite) |
 
 With every SEO plugin, a chapter gets its own title, canonical URL and Open Graph URL, a single pair of `rel=prev` / `rel=next` links, and is not set to `noindex` because it is "paginated". Page builders replace the content of the posts they build, so chapters need the content of the post itself (block editor, classic editor). Posts built with Divi (`_et_pb_use_builder`), Beaver Builder (`_fl_builder_enabled`) and Bricks (`_bricks_editor_mode`) are recognized by their post meta and left alone like Elementor's, but these three are not tested. Also not tested: Elementor Pro theme templates and e-commerce templates that render the post content themselves. The `pchap_is_builder_post` filter changes which posts are left alone. Plugins change: if one of the tested versions misbehaves, [open an issue](https://github.com/PaulArgoud/paginova/issues).
@@ -203,7 +203,7 @@ The plugin itself needs no build step. The development tools are installed with 
 composer install          # PHPCS, WPCS, PHPCompatibilityWP, PHPUnit (dev only)
 composer lint             # php -l on every PHP file
 composer phpcs            # WordPress Coding Standards (composer phpcbf to fix)
-npx @wordpress/env@12 start   # WordPress 7.1.4 / PHP 8.4 at http://localhost:8888
+npx @wordpress/env@12 start   # WordPress 7.2 / PHP 8.4 at http://localhost:8888
 composer test:wp-env          # PHPUnit suite inside wp-env (reinstalls its database)
 bin/check-i18n.sh         # Translation files in sync with the code (WP-CLI + gettext)
 bin/build-zip.sh          # Release archive: build/paginova.zip (--wporg: WordPress.org build)

@@ -62,7 +62,7 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 		$this->assertStringContainsString( 'mpp-toc-title', $html );
 		$this->assertStringContainsString( 'Contents', $html );
 		$this->assertStringContainsString( 'aria-label="Table of contents"', $html );
-		$this->assertStringContainsString( '<li>1. <span class="current" aria-current="page">Intro</span></li>', $html );
+		$this->assertStringContainsString( '<li>1. <span aria-current="page" class="current">Intro</span></li>', $html );
 		$this->assertStringContainsString( '<li>2. <a ' . $this->href( $post_id, 2 ) . '>Deux</a></li>', $html );
 		$this->assertStringContainsString( '<li>3. <a ' . $this->href( $post_id, 3 ) . '>Trois</a></li>', $html );
 
@@ -87,13 +87,13 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 
 		$html = $this->render_subpage( $post_id, 2 );
 		$this->assertSame( 1, substr_count( $html, '<h2>Deux</h2>' ) );
-		$this->assertStringContainsString( '<span class="current" aria-current="page">Deux</span>', $html );
+		$this->assertStringContainsString( '<span aria-current="page" class="current">Deux</span>', $html );
 		$this->assertStringContainsString( '<a ' . $this->href( $post_id, 1 ) . '>Intro</a>', $html );
 		$this->assertStringContainsString( 'Continue: <a ' . $this->href( $post_id, 3 ) . ' rel="next">Trois</a>', $html );
 
 		$html = $this->render_subpage( $post_id, 3 );
 		$this->assertSame( 1, substr_count( $html, '<h2>Trois</h2>' ) );
-		$this->assertStringContainsString( '<span class="current" aria-current="page">Trois</span>', $html );
+		$this->assertStringContainsString( '<span aria-current="page" class="current">Trois</span>', $html );
 		$this->assertStringContainsString( 'Back to: <a ' . $this->href( $post_id, 1 ) . '>Intro</a>', $html );
 		$this->assertStringNotContainsString( 'Continue:', $html );
 	}
@@ -231,7 +231,7 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 
 		$this->set_options( array( 'pchap-toc-row-labels' => 'hidden' ) );
 		$toc = $this->toc_html( $this->render_subpage( $post_id, 1 ) );
-		$this->assertStringContainsString( '<li><span class="current"', $toc );
+		$this->assertStringContainsString( '<li><span aria-current="page" class="current"', $toc );
 		$this->assertStringContainsString( '<li><a ', $toc );
 		$this->assertStringNotContainsString( '1. ', $toc );
 		$this->assertStringNotContainsString( 'Chapter 1', $toc );
@@ -260,7 +260,7 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 
 		$html = $this->render_subpage( $post_id, 1 );
 		$this->assertStringNotContainsString( '<h2>Intro</h2>', $html );
-		$this->assertStringContainsString( '<span class="current" aria-current="page">Intro</span>', $html, 'The TOC still lists the intro.' );
+		$this->assertStringContainsString( '<span aria-current="page" class="current">Intro</span>', $html, 'The TOC still lists the intro.' );
 
 		$html = $this->render_subpage( $post_id, 2 );
 		$this->assertStringContainsString( '<h2>Deux</h2>', $html );
@@ -587,7 +587,7 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 			),
 			$rows
 		);
-		$this->assertStringContainsString( '<li class="row-2">2 :: <span class="current"', $html );
+		$this->assertStringContainsString( '<li class="row-2">2 :: <span aria-current="page" class="current"', $html );
 		$this->assertStringContainsString( '<div class="toc-wrap">', $html );
 		$this->assertStringContainsString( '<div class="nav-wrap">', $html );
 		$this->assertStringContainsString( '[Continue: <a ' . $this->href( $post_id, 3 ) . ' rel="next"><span class="lb">Trois</span></a>]', $html );

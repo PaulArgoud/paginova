@@ -557,6 +557,7 @@ class PChap {
 	 * Revision of the parser code, for the parse cache key.
 	 *
 	 * @since 1.7.1
+	 * @since 2.3.1 Also depends on how the delimiters are found (WordPress 7.2+).
 	 *
 	 * @return string
 	 */
@@ -568,7 +569,8 @@ class PChap {
 			$revision = PCHAP_VERSION . '-' . ( is_string( $hash ) ? substr( $hash, 0, 12 ) : '0' );
 		}
 
-		return $revision;
+		// The delimiters found depend on the WordPress version (see PChap_Parser::uses_block_processor()).
+		return $revision . ( PChap_Parser::uses_block_processor() ? '-bp' : '' );
 	}
 
 	/**
@@ -1337,7 +1339,7 @@ class PChap {
 			$navigation = pchap_link_pages(
 				$this,
 				array(
-					'before'                => '<nav class="mpp-post-navigation ' . sanitize_html_class( $continue_or_prev_next ) . '" aria-label="' . esc_attr__( 'Chapter navigation', 'paginova' ) . '"><div class="nav-links">',
+					'before'                => '<nav aria-label="' . esc_attr__( 'Chapter navigation', 'paginova' ) . '" class="mpp-post-navigation ' . sanitize_html_class( $continue_or_prev_next ) . '"><div class="nav-links">',
 					'after'                 => '</div></nav>',
 					'continue_or_prev_next' => $continue_or_prev_next,
 				)
@@ -1371,7 +1373,7 @@ class PChap {
 				'hide_header' => pchap_hide_toc_header(),
 				'comments'    => $comments_link,
 				'position'    => $toc_position,
-				'before'      => '<nav class="mpp-toc toc" aria-label="' . esc_attr__( 'Table of contents', 'paginova' ) . '"><ul>',
+				'before'      => '<nav aria-label="' . esc_attr__( 'Table of contents', 'paginova' ) . '" class="mpp-toc toc"><ul>',
 				'after'       => '</ul></nav>',
 				'separator'   => $toc_row_separator,
 				'pagelink'    => $toc_row_pagelink,
