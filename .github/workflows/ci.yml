@@ -58,7 +58,7 @@ jobs:
           tools: cs2pr
 
       - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
 
       - name: Run PHPCS
         run: vendor/bin/phpcs -q --no-colors --report-full --report-checkstyle=./phpcs-report.xml --runtime-set ignore_warnings_on_exit 1
@@ -142,7 +142,7 @@ jobs:
       # vendor/ is mounted into the containers; composer.json pins the
       # platform to PHP 7.4 so the same dependencies run on every PHP version.
       - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
 
       - name: Start wp-env
         run: npx -y @wordpress/env@12 start
@@ -181,7 +181,7 @@ jobs:
           coverage: none
 
       - name: Install Composer dependencies
-        uses: ramsey/composer-install@v3
+        uses: ramsey/composer-install@v4
 
       - name: Start Redis
         run: docker run -d --name pchap-redis redis:7-alpine
@@ -225,7 +225,7 @@ jobs:
         run: unzip -l build/paginova.zip
 
       - name: Upload the plugin zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: paginova
           path: build/paginova.zip
