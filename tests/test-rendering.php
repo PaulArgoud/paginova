@@ -152,6 +152,13 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 		$this->assertStringContainsString( 'mpp-toc-container ' . $position . '"', $html );
 		$this->assertLessThan( strpos( $html, 'BODY-2' ), strpos( $html, 'mpp-toc-container' ) );
 		$this->assertSame( 1, substr_count( $html, 'mpp-toc-container' ) );
+
+		// A floating table of contents is wrapped, so that the theme puts the wrapper in the column of text.
+		if ( 'top' === $position ) {
+			$this->assertStringNotContainsString( 'mpp-toc-float', $html );
+		} else {
+			$this->assertMatchesRegularExpression( '#<div class="mpp-toc-float ' . $position . '">\s*<div class="mpp-toc-container ' . $position . '">.*</nav></div></div>#s', $html );
+		}
 	}
 
 	/**
@@ -178,6 +185,7 @@ class Test_PChap_Rendering extends PChap_UnitTestCase {
 		$toc  = strpos( $html, 'mpp-toc-container bottom' );
 
 		$this->assertNotFalse( $toc );
+		$this->assertStringNotContainsString( 'mpp-toc-float', $html );
 		$this->assertGreaterThan( strpos( $html, 'BODY-2' ), $toc );
 		$this->assertLessThan( strpos( $html, 'mpp-post-navigation' ), $toc );
 		$this->assertLessThan( strpos( $html, 'BODY-2' ), strpos( $html, '<h2>Deux</h2>' ) );

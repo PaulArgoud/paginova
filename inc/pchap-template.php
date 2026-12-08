@@ -327,7 +327,14 @@ function pchap_link_pages( $multipage, $args = '' ) {
  * Displays page links for paginated posts (i.e. includes the <!--nextpage-->.
  * Quicktag one or more times). This tag must be within The Loop.
  *
+ * The 'top-left' and 'top-right' tables of contents float inside a
+ * `<div class="mpp-toc-float">` wrapper: the theme gives the wrapper the width and
+ * the centering of the column of text, like any block of the content, so the table
+ * of contents floats at the edge of the column rather than at the edge of the
+ * content area (block themes and classic themes alike).
+ *
  * @since 1.4
+ * @since 2.3.2 The 'top-left' and 'top-right' positions are wrapped in div.mpp-toc-float.
  *
  * @global int $more
  *
@@ -441,6 +448,10 @@ function pchap_toc( $multipage, $args = '' ) {
 		esc_html__( 'Contents', 'paginova' ),
 		$output
 	);
+
+	if ( isset( $r['position'] ) && in_array( $r['position'], array( 'top-left', 'top-right' ), true ) ) {
+		$output = '<div class="mpp-toc-float' . $container_class . '">' . $output . '</div>';
+	}
 
 	/**
 	 * Filters the HTML output of page links for paginated posts.
