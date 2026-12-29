@@ -33,7 +33,7 @@ for p in wordpress-seo seo-by-rank-math wp-seopress all-in-one-seo-pack autodesc
 wp option update rank_math_registration_skip 1 >/dev/null; wp option update rank_math_is_configured 1 >/dev/null; \
 wp post delete \$(wp post list --name=${SLUG} --post_status=any --format=ids) --force >/dev/null 2>&1; \
 wp post create --post_status=publish --post_title='A beginner guide to sourdough bread' --post_name=${SLUG} \
---post_excerpt='How to bake sourdough bread at home.' --post_content=\"Intro.\n\n<!-- wp:multipage/subpage {\\\"title\\\":\\\"Making the starter\\\"} -->\n[nextpage title=\\\"Making the starter\\\"]\n<!-- /wp:multipage/subpage -->\n\nFlour and water.\n\n<!-- wp:multipage/subpage {\\\"title\\\":\\\"Mixing the dough\\\"} -->\n[nextpage title=\\\"Mixing the dough\\\"]\n<!-- /wp:multipage/subpage -->\n\nSalt.\" --porcelain >/dev/null"
+--post_excerpt='How to bake sourdough bread at home.' --post_content=\"Intro.\n\n<!-- wp:multipage/subpage {\\\"title\\\":\\\"The baker's starter\\\"} -->\n[nextpage title=\\\"The baker's starter\\\"]\n<!-- /wp:multipage/subpage -->\n\nFlour and water.\n\n<!-- wp:multipage/subpage {\\\"title\\\":\\\"Mixing the dough\\\"} -->\n[nextpage title=\\\"Mixing the dough\\\"]\n<!-- /wp:multipage/subpage -->\n\nSalt.\" --porcelain >/dev/null"
 
 failures=0
 for plugin in "wordpress-seo:Yoast SEO" "seo-by-rank-math:Rank Math" "wp-seopress:SEOPress" "all-in-one-seo-pack:All in One SEO" "autodescription:The SEO Framework"; do

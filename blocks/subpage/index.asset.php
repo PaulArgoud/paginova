@@ -24,5 +24,5 @@ return array(
 		'wp-plugins',
 		'wp-primitives',
 	),
-	'version'      => defined( 'PCHAP_VERSION' ) ? PCHAP_VERSION : '2.3.2',
+	'version'      => defined( 'PCHAP_VERSION' ) ? PCHAP_VERSION : '2.3.3',
 );

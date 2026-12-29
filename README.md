@@ -1,6 +1,6 @@
 # Paginova for WordPress
 
-[![Version](https://img.shields.io/badge/version-2.3.2-blue.svg)](https://github.com/PaulArgoud/paginova/releases/tag/2.3.2)
+[![Version](https://img.shields.io/badge/version-2.3.3-blue.svg)](https://github.com/PaulArgoud/paginova/releases/tag/2.3.3)
 [![WordPress.org](https://img.shields.io/wordpress/plugin/v/paginova.svg?label=wordpress.org)](https://wordpress.org/plugins/paginova/)
 [![CI](https://github.com/PaulArgoud/paginova/actions/workflows/ci.yml/badge.svg)](https://github.com/PaulArgoud/paginova/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -10,7 +10,7 @@
 
 Split your long WordPress posts into chapters, each on its own page with its own title, and add an automatic table of contents.
 
-Paginova is the new name of **Post Chapters** (2.0.0 to 2.1.0), itself the continuation of **Multipage** (`sgr-nextpage-titles`), originally created by Sergio De Falco. It keeps the content, the settings and the shortcode of both: see [Coming from Post Chapters](#coming-from-post-chapters) and [Coming from Multipage](#coming-from-multipage).
+Paginova is the new name of **Post Chapters** (2.0.0 to 2.1.0), itself the continuation of **Multipage** (`sgr-nextpage-titles`). It keeps the content, the settings and the shortcode of both: see [Coming from Post Chapters](#coming-from-post-chapters) and [Coming from Multipage](#coming-from-multipage).
 
 ## Features
 
@@ -38,14 +38,14 @@ Paginova is the new name of **Post Chapters** (2.0.0 to 2.1.0), itself the conti
 
 ## Compatibility
 
-Tested on WordPress 7.2 with Ipsum and Twenty Twenty-Five on 2026-12-08 (SEO plugins, core sitemap, custom post types), and on WordPress 7.1.4 with Twenty Twenty-Five on 2026-11-09 (Redis Object Cache, Elementor). Each SEO plugin is installed from WordPress.org and checked by [`bin/check-seo.sh`](bin/check-seo.sh), which runs before a release.
+Tested on WordPress 7.2 with Twenty Twenty-Five on 2026-12-29 (SEO plugins) and with Ipsum and Twenty Twenty-Five on 2026-12-08 (core sitemap, custom post types), and on WordPress 7.1.4 with Twenty Twenty-Five on 2026-11-09 (Redis Object Cache, Elementor). Each SEO plugin is installed from WordPress.org and checked by [`bin/check-seo.sh`](bin/check-seo.sh), which runs before a release.
 
 | Plugin | Tested version | What Paginova does with it |
 |--------|----------------|----------------------------|
-| [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/) | 29.0 | Chapter title in the title and the social titles, canonical, `og:url` and schema `url` of each chapter |
-| [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) | 1.0.284 | Chapter title in the title (even with the default title template) and the social titles |
-| [SEOPress](https://wordpress.org/plugins/wp-seopress/) | 10.4 | Chapter title in the titles, canonical of each chapter |
-| [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/) | 5.0.6.2 | Chapter title instead of "Page N"; chapters keep the robots of their post instead of AIOSEO's default `noindex` for paginated pages |
+| [Yoast SEO](https://wordpress.org/plugins/wordpress-seo/) | 29.1 | Chapter title in the title and the social titles, canonical, `og:url` and schema `url` of each chapter |
+| [Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math/) | 1.0.285 | Chapter title in the title (even with the default title template) and the social titles |
+| [SEOPress](https://wordpress.org/plugins/wp-seopress/) | 10.5.2 | Chapter title in the title and the social titles, canonical of each chapter |
+| [All in One SEO](https://wordpress.org/plugins/all-in-one-seo-pack/) | 5.0.7 | Chapter title instead of "Page N"; chapters keep the robots of their post instead of AIOSEO's default `noindex` for paginated pages |
 | [The SEO Framework](https://wordpress.org/plugins/autodescription/) | 5.2.3 | Chapter title instead of "Page N" in the title and the social titles |
 | [Redis Object Cache](https://wordpress.org/plugins/redis-cache/) | 3.0.0, Redis 7 | Parsed chapters are cached in the object cache; settings and edited content are seen on the next request. The test suite also runs on it in CI |
 | [Elementor](https://wordpress.org/plugins/elementor/) | 4.4.0 | Posts written in the block or classic editor and shown with Elementor's Canvas or Full Width templates are split as usual. A post **built with the Elementor editor** is not split: Elementor renders the whole post on every page, which would make the chapters copies of each other, so the plugin steps aside |
@@ -213,7 +213,7 @@ bin/build-zip.sh          # Release archive: build/paginova.zip (--wporg: WordPr
 
 ## History
 
-Paginova started as **Multipage** (`sgr-nextpage-titles`), created by Sergio De Falco (SGr33n). The [original code up to version 1.3.1](https://github.com/wp-plugins/sgr-nextpage-titles) and the releases up to [1.5.12 on WordPress.org](https://wordpress.org/plugins/sgr-nextpage-titles/) (2021) are his work. [Paul Argoud](https://paul.argoud.net/) then took over development on GitHub (1.5.13 to 1.7.1), bringing the plugin up to modern WordPress and PHP standards, renamed it Post Chapters in 2.0.0, then Paginova in 2.2.0 at the request of the WordPress.org plugin review team. The WordPress.org listing of Multipage remains in the hands of its original author.
+Paginova started from **Multipage** (`sgr-nextpage-titles`) by Sergio De Falco. [Paul Argoud](https://paul.argoud.net/) took over development on GitHub in 1.5.13, brought the plugin up to modern WordPress and PHP standards, renamed it Post Chapters in 2.0.0, then Paginova in 2.2.0 at the request of the WordPress.org plugin review team. The WordPress.org listing of Multipage remains in the hands of its original author.
 
 ## Changelog
 

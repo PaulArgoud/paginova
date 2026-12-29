@@ -1,15 +1,15 @@
-# Copyright (C) 2026 Paul ARGOUD, based on Multipage by SGr33n (aka Sergio De Falco, Envire Web Solutions).
+# Copyright (C) 2026 Paul ARGOUD
 # This file is distributed under the GPL v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Paginova 2.2.0\n"
+"Project-Id-Version: Paginova 2.3.3\n"
 "Report-Msgid-Bugs-To: https://github.com/PaulArgoud/paginova/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T12:54:45+00:00\n"
+"POT-Creation-Date: 2026-12-29T21:19:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: paginova\n"
@@ -31,7 +31,7 @@ msgstr ""
 
 #. Author of the plugin
 #: paginova.php
-msgid "Paul ARGOUD, based on Multipage by SGr33n (aka Sergio De Falco, Envire Web Solutions)."
+msgid "Paul ARGOUD"
 msgstr ""
 
 #. Author URI of the plugin
@@ -39,27 +39,27 @@ msgstr ""
 msgid "https://paul.argoud.net"
 msgstr ""
 
-#: class-pchap.php:620
+#: class-pchap.php:625
 #: inc/admin/admin-settings.php:152
 msgid "Intro"
 msgstr ""
 
 #. translators: %d: chapter number.
-#: class-pchap.php:628
+#: class-pchap.php:633
 #, php-format
 msgid "Chapter %d"
 msgstr ""
 
 #. translators: %: chapter number (literal percent sign, replaced by the number).
-#: class-pchap.php:1320
+#: class-pchap.php:1325
 msgid "Chapter %"
 msgstr ""
 
-#: class-pchap.php:1337
+#: class-pchap.php:1342
 msgid "Chapter navigation"
 msgstr ""
 
-#: class-pchap.php:1371
+#: class-pchap.php:1376
 #: inc/admin/admin-settings.php:123
 msgid "Table of contents"
 msgstr ""
@@ -309,6 +309,19 @@ msgstr ""
 msgid "Disable the TinyMCE Chapter button in the classic editor. Leave unchecked unless you experience editor conflicts."
 msgstr ""
 
+#: inc/pchap-load.php:62
+#: paginova.php:80
+msgid "Paginova is not running yet."
+msgstr ""
+
+#: inc/pchap-load.php:63
+msgid "Deactivate Multipage: Paginova replaces it and takes over its settings and content."
+msgstr ""
+
+#: inc/pchap-load.php:64
+msgid "To remove Multipage afterwards, delete its folder from the server rather than from the Plugins screen: Multipage 1.5.15 and later erase, when deleted from the Plugins screen, the settings and the chapter index that Paginova uses."
+msgstr ""
+
 #: inc/pchap-options.php:170
 msgid "Highest"
 msgstr ""
@@ -391,53 +404,40 @@ msgstr ""
 msgid "An invalid value was submitted for the %s setting. The previous value was kept."
 msgstr ""
 
-#: inc/pchap-template.php:215
+#: inc/pchap-template.php:236
 msgid "Next page"
 msgstr ""
 
-#: inc/pchap-template.php:216
+#: inc/pchap-template.php:237
 msgid "Previous page"
 msgstr ""
 
 #. translators: %s: link to the next chapter.
-#: inc/pchap-template.php:244
+#: inc/pchap-template.php:265
 #, php-format
 msgid "Continue: %s"
 msgstr ""
 
 #. translators: %s: link to the first chapter.
-#: inc/pchap-template.php:248
+#: inc/pchap-template.php:269
 #, php-format
 msgid "Back to: %s"
 msgstr ""
 
-#: inc/pchap-template.php:398
+#: inc/pchap-template.php:426
 msgid "Comments"
 msgstr ""
 
-#: inc/pchap-template.php:420
+#: inc/pchap-template.php:448
 msgid "Contents"
 msgstr ""
 
-#: paginova.php:83
-#: paginova.php:145
-msgid "Paginova is not running yet."
-msgstr ""
-
-#: paginova.php:84
+#: paginova.php:81
 msgid "Deactivate Post Chapters: Paginova is its new name and takes over its settings and content."
 msgstr ""
 
-#: paginova.php:85
+#: paginova.php:82
 msgid "To remove Post Chapters afterwards, delete its folder from the server rather than from the Plugins screen: deleting it from the Plugins screen erases the settings and the chapter index that Paginova uses."
-msgstr ""
-
-#: paginova.php:146
-msgid "Deactivate Multipage: Paginova replaces it and takes over its settings and content."
-msgstr ""
-
-#: paginova.php:147
-msgid "To remove Multipage afterwards, delete its folder from the server rather than from the Plugins screen: Multipage 1.5.15 and later erase, when deleted from the Plugins screen, the settings and the chapter index that Paginova uses."
 msgstr ""
 
 #: blocks/subpage/index.js:121

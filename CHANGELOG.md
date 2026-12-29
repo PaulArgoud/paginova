@@ -5,6 +5,31 @@ All notable changes to Paginova (named Multipage, slug `sgr-nextpage-titles`, up
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.3] - 2026-12-29
+
+Security fix for sites that use SEOPress. No database upgrade.
+
+### Security
+
+- SEOPress: the title of the chapter was printed without escaping in the `<title>`, `og:title` and `twitter:title` of the chapters. A user who can write a post but not publish it, or any visitor of a site that accepts posts through a public form, could store a script in the title of a chapter; it ran for the visitors of that chapter. Versions 2.1.0 to 2.3.2 are affected, only with SEOPress active
+
+### Fixed
+
+- SEOPress: `og:title` and `twitter:title` had the title of the chapter twice when it contains an apostrophe, a quotation mark or an ampersand. SEOPress filters the whole escaped `<meta>` tag, where the plain chapter title was not found. The new `PChap_SEO_SEOPress::filter_social_title()` only completes the `content` attribute
+- SEOPress: with a social title set by the user that does not have the title of the post, the chapter title was added after the tag instead of in it
+- SEO plugins: a chapter title found inside the title of the post (chapter "Tires" of "Tires and wheels: our test") was taken for the title of the chapter, and the chapter kept the title of the post. The new `PChap_SEO::has_chapter_title()` ignores that occurrence, also when the plugin gives the title of the post with typographic quotes (All in One SEO, The SEO Framework)
+- The SEO Framework: when the title of the post has an apostrophe or a quotation mark, the chapter title goes right after it, no longer after the name of the site
+- All in One SEO, The SEO Framework: a chapter with the same title as the post no longer has it twice when that title has an apostrophe or a quotation mark
+
+### Changed
+
+- The author shown on the Plugins screen is "Paul ARGOUD"; the credits of `readme.txt` and `README.md` are shorter
+- Checked with Yoast SEO 29.1, Rank Math 1.0.285, SEOPress 10.5.2, All in One SEO 5.0.7 and The SEO Framework 5.2.3
+
+### Development
+
+- `bin/check-seo.sh` uses a chapter title with an apostrophe and checks that each title has it exactly once
+
 ## [2.3.2] - 2026-12-08
 
 The table of contents stays in the column of text. No database upgrade.

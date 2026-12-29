@@ -89,6 +89,53 @@ class Test_PChap_SEO extends PChap_UnitTestCase {
 	}
 
 	/**
+	 * Title of the post, chapter title, title of the SEO plugin, expected title.
+	 *
+	 * @return array[]
+	 */
+	public function data_chapter_title_in_post_title() {
+		return array(
+			'chapter title inside the title of the post' => array( 'Pneus et jantes : essai', 'Pneus', 'Pneus et jantes : essai - Site', 'Pneus et jantes : essai - Pneus - Site' ),
+			'inside, and already added'                  => array( 'Pneus et jantes : essai', 'Pneus', 'Pneus et jantes : essai - Pneus - Site', 'Pneus et jantes : essai - Pneus - Site' ),
+			'the same title'                             => array( 'Pneus', 'Pneus', 'Pneus - Site', 'Pneus - Site' ),
+			'title of the post inside the chapter title' => array( 'Pneus', 'Pneus et jantes', 'Pneus et jantes - Site', 'Pneus et jantes - Site' ),
+			'chapter title that looks like a tag'        => array( 'HTML', 'La balise <h1>', 'HTML - La balise <h1> - Site', 'HTML - La balise <h1> - Site' ),
+			'inside, typographic quotes'                 => array( "L'essai des Pneus d'hiver", 'Pneus', 'L’essai des Pneus d’hiver - Site - Page 2', 'L’essai des Pneus d’hiver - Pneus - Site' ),
+			'inside, typographic entities'               => array( "L'essai des Pneus d'hiver", 'Pneus', 'L&#8217;essai des Pneus d&#8217;hiver - Site', 'L&#8217;essai des Pneus d&#8217;hiver - Pneus - Site' ),
+			'inside, escaped quotes'                     => array( "L'essai des Pneus d'hiver", 'Pneus', 'L&#039;essai des Pneus d&#039;hiver - Site', 'L&#039;essai des Pneus d&#039;hiver - Pneus - Site' ),
+			'inside, ampersand and quotes'               => array( 'Pneus & jantes "GTI"', 'Pneus', 'Pneus & jantes “GTI” - Site', 'Pneus & jantes “GTI” - Pneus - Site' ),
+			'inside, ampersand and quotes, escaped'      => array( 'Pneus & jantes "GTI"', 'Pneus', 'Pneus &amp; jantes “GTI” - Site', 'Pneus &amp; jantes “GTI” - Pneus - Site' ),
+			'inside, typographic quotes, already added'  => array( "L'essai des Pneus d'hiver", 'Pneus', 'L’essai des Pneus d’hiver - Pneus - Site', 'L’essai des Pneus d’hiver - Pneus - Site' ),
+			'the same title, typographic quotes'         => array( "L'essai", "L'essai", 'L’essai - Site', 'L’essai - Site' ),
+			'already added, typographic quotes'          => array( 'Mon article', "À l'intérieur", 'Mon article - À l’intérieur - Site', 'Mon article - À l’intérieur - Site' ),
+			'after a title with typographic quotes'      => array( "L'essai", "L'intérieur", 'L’essai - Site', "L’essai - L'intérieur - Site" ),
+		);
+	}
+
+	/**
+	 * A chapter title found inside the title of the post is not the title of the chapter.
+	 *
+	 * @dataProvider data_chapter_title_in_post_title
+	 *
+	 * @param string $post_title Title of the post.
+	 * @param string $chapter    Chapter title.
+	 * @param string $title      Title built by the SEO plugin.
+	 * @param string $expected   Expected title.
+	 */
+	public function test_ensure_chapter_title_in_post_title( $post_title, $chapter, $title, $expected ) {
+		$post_id = $this->create_post(
+			'Intro[nextpage title="' . esc_attr( $chapter ) . '"]Texte',
+			array(
+				'post_title' => $post_title,
+				'post_name'  => 'pneus',
+			)
+		);
+		$this->go_to_subpage( $post_id, 2 );
+
+		$this->assertSame( $expected, pchap()->seo->ensure_chapter_title( $title ) );
+	}
+
+	/**
 	 * The first page, and posts that are not rendered by the plugin, keep their titles.
 	 */
 	public function test_ensure_chapter_title_only_on_chapters() {
@@ -229,6 +276,96 @@ class Test_PChap_SEO extends PChap_UnitTestCase {
 		);
 		$this->go_to_subpage( $post_id, 2 );
 		$this->assertStringNotContainsString( '%%%%', pchap()->seo->get_integration( 'seopress' )->filter_title( '%%post_title%% %%sitetitle%%' ) );
+	}
+
+	/**
+	 * SEOPress prints the title as is: the chapter title is escaped, in a template and in a finished title.
+	 */
+	public function test_seopress_title_escapes_the_chapter() {
+		$chapter = 'Fin</title><script>alert(1)</script>';
+		$post_id = $this->create_post(
+			'Intro[nextpage title="' . esc_attr( $chapter ) . '"]Texte',
+			array(
+				'post_title' => 'Mon article',
+				'post_name'  => 'echappement',
+			)
+		);
+		$this->go_to_subpage( $post_id, 2 );
+		$this->assertSame( $chapter, pchap()->seo->get_subpage_title() );
+
+		$seopress = pchap()->seo->get_integration( 'seopress' );
+		$escaped  = 'Fin&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;';
+
+		$this->assertSame( "Mon article - $escaped - Site", $seopress->filter_title( 'Mon article - Site' ) );
+		$this->assertSame( "%%post_title%% %%sep%% $escaped %%sep%% %%sitetitle%%", $seopress->filter_title( '%%post_title%% %%sep%% %%sitetitle%%' ) );
+		$this->assertSame( "Mon article - $escaped", $seopress->filter_title( "Mon article - $escaped" ), 'Already there, escaped.' );
+		$this->assertSame( "Mon article - $escaped - Site", pchap()->seo->filter_pre_document_title( $seopress->filter_title( 'Mon article - Site' ) ), 'Not twice in the document title.' );
+	}
+
+	/**
+	 * SEOPress social tags on a chapter: chapter title, tag filtered, tag expected.
+	 *
+	 * SEOPress filters the whole escaped tag, whose title went through seopress_titles_title.
+	 *
+	 * @return array[]
+	 */
+	public function data_seopress_social_titles() {
+		return array(
+			'chapter title already there'             => array( 'Un', 'Mon article - Un', 'Mon article - Un' ),
+			'already there, apostrophe'               => array( "À l'intérieur", 'Mon article - À l&#039;intérieur', 'Mon article - À l&#039;intérieur' ),
+			'already there, hexadecimal entity'       => array( "À l'intérieur", 'Mon article - À l&#x27;intérieur', 'Mon article - À l&#x27;intérieur' ),
+			'already there, ampersand'                => array( 'Prix & options', 'Mon article - Prix &amp; options', 'Mon article - Prix &amp; options' ),
+			'already there, quotes'                   => array( 'La "GTI"', 'Mon article - La &quot;GTI&quot;', 'Mon article - La &quot;GTI&quot;' ),
+			'already there, looks like a tag'         => array( 'La balise <h1>', 'Mon article - La balise &lt;h1&gt;', 'Mon article - La balise &lt;h1&gt;' ),
+			'title of the post alone'                 => array( 'Un', 'Mon article - Site', 'Mon article - Un - Site' ),
+			'title of the post alone, apostrophe'     => array( "À l'intérieur", 'Mon article', 'Mon article - À l&#039;intérieur' ),
+			'title of the post alone, quotes'         => array( 'La "GTI" & co', 'Mon article', 'Mon article - La &quot;GTI&quot; &amp; co' ),
+			'social title of the user'                => array( 'Un', 'À partager', 'À partager - Un' ),
+			'social title of the user, with entities' => array( "L'essai", 'Tout &amp; plus', 'Tout &amp; plus - L&#039;essai' ),
+		);
+	}
+
+	/**
+	 * SEOPress: the Open Graph and Twitter tags have the chapter title once, escaped, inside the tag.
+	 *
+	 * @dataProvider data_seopress_social_titles
+	 *
+	 * @param string $chapter  Chapter title.
+	 * @param string $content  Content attribute given by SEOPress.
+	 * @param string $expected Content attribute expected.
+	 */
+	public function test_seopress_social_titles( $chapter, $content, $expected ) {
+		$post_id = $this->create_post(
+			'Intro[nextpage title="' . esc_attr( $chapter ) . '"]Texte',
+			array(
+				'post_title' => 'Mon article',
+				'post_name'  => 'partage',
+			)
+		);
+		$this->go_to_subpage( $post_id, 2 );
+		$this->assertSame( $chapter, pchap()->seo->get_subpage_title() );
+
+		$seopress = pchap()->seo->get_integration( 'seopress' );
+		foreach ( array( '<meta property="og:title" content="%s">', '<meta name="twitter:title" content="%s">' ) as $tag ) {
+			$filtered = $seopress->filter_social_title( str_replace( '%s', $content, $tag ) . "\n" );
+			$this->assertSame( str_replace( '%s', $expected, $tag ) . "\n", $filtered );
+			$this->assertSame( $filtered, $seopress->filter_social_title( $filtered ), 'Filtering twice changes nothing.' );
+		}
+	}
+
+	/**
+	 * SEOPress: social tags without a title to complete are kept.
+	 */
+	public function test_seopress_social_titles_kept() {
+		$seopress = $this->seo_on_page( 2 )->get_integration( 'seopress' );
+
+		$this->assertSame( '', $seopress->filter_social_title( '' ) );
+		$this->assertNull( $seopress->filter_social_title( null ) );
+		$this->assertSame( '<meta property="og:title" content="">', $seopress->filter_social_title( '<meta property="og:title" content="">' ) );
+		$this->assertSame( 'Mon article - Un', $seopress->filter_social_title( 'Mon article' ), 'A title alone, not a tag.' );
+
+		$seopress = $this->seo_on_page( 1 )->get_integration( 'seopress' );
+		$this->assertSame( '<meta property="og:title" content="Mon article">', $seopress->filter_social_title( '<meta property="og:title" content="Mon article">' ) );
 	}
 
 	/**

@@ -78,7 +78,7 @@ function pchap_check_seo_main( $args ) {
 	$page_2  = $page_1 . '2/';
 	$page_3  = $page_1 . '3/';
 	$head    = pchap_check_seo_fetch( $page_2 );
-	$chapter = 'Making the starter';
+	$chapter = "The baker's starter";
 	$failed  = array();
 
 	$check = static function ( $ok, $message ) use ( &$failed ) {
@@ -87,7 +87,12 @@ function pchap_check_seo_main( $args ) {
 		}
 	};
 
-	$check( false !== strpos( $head['title'], $chapter ), 'the <title> has the chapter title (got "' . $head['title'] . '")' );
+	// Rank Math prints curly quotes.
+	$count = static function ( $title ) use ( $chapter ) {
+		return substr_count( str_replace( "\u{2019}", "'", $title ), $chapter );
+	};
+
+	$check( 1 === $count( $head['title'] ), 'the <title> has the chapter title once (got "' . $head['title'] . '")' );
 	$check( array( $page_2 ) === $head['canonicals'], 'a single canonical, the chapter URL (got ' . json_encode( $head['canonicals'] ) . ')' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	$check( array( $page_1 ) === $head['prev'], 'a single rel=prev, the previous chapter (got ' . json_encode( $head['prev'] ) . ')' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	$check( array( $page_3 ) === $head['next'], 'a single rel=next, the next chapter (got ' . json_encode( $head['next'] ) . ')' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
@@ -97,7 +102,7 @@ function pchap_check_seo_main( $args ) {
 	}
 	foreach ( array( 'og:title', 'twitter:title' ) as $key ) {
 		if ( isset( $head['metas'][ $key ] ) ) {
-			$check( false !== strpos( $head['metas'][ $key ], $chapter ), $key . ' has the chapter title (got "' . $head['metas'][ $key ] . '")' );
+			$check( 1 === $count( $head['metas'][ $key ] ), $key . ' has the chapter title once (got "' . $head['metas'][ $key ] . '")' );
 		}
 	}
 	if ( isset( $head['metas']['robots'] ) ) {
