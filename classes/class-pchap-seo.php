@@ -267,7 +267,7 @@ class PChap_SEO {
 			return $title;
 		}
 
-		if ( false !== strpos( $this->to_plain_text( $title ), $chapter ) ) {
+		if ( $this->has_chapter_title( $title, $context ) ) {
 			return $title;
 		}
 
@@ -286,6 +286,61 @@ class PChap_SEO {
 		$sep = $this->detect_separator( $after, $html );
 
 		return $this->strip_page_number( $before . ' ' . $sep . ' ' . $addition . $after );
+	}
+
+	/**
+	 * Whether a title built by an SEO plugin already has the chapter title.
+	 *
+	 * The chapter title may be escaped or texturized in it. An occurrence inside the title of
+	 * the post does not count ("Tires" in "Tires and wheels: our test"), unless the two titles
+	 * are the same.
+	 *
+	 * @since 2.3.3
+	 *
+	 * @param string $title   Title, plain text or HTML.
+	 * @param mixed  $context Optional. Post object/array the title is built for.
+	 * @return bool
+	 */
+	public function has_chapter_title( $title, $context = null ) {
+		$chapter = $this->get_subpage_title( $context );
+
+		if ( ! is_string( $title ) || '' === $title || '' === $chapter ) {
+			return false;
+		}
+
+		$post        = get_post( $this->pchap->post_id );
+		$chapters    = $this->get_comparable_titles( $chapter );
+		$post_titles = $post instanceof WP_Post ? $this->get_comparable_titles( wp_strip_all_tags( $post->post_title ) ) : array();
+		$same_title  = (bool) array_intersect( $chapters, $post_titles );
+
+		// With its tags first: a chapter title such as "The <h1> tag" is not a tag to strip in plain text.
+		foreach ( array( $title, wp_strip_all_tags( $title ) ) as $text ) {
+			$text  = $this->decode_title( $text );
+			$start = 0;
+			$end   = 0;
+
+			foreach ( $post_titles as $post_title ) {
+				$position = strpos( $text, $post_title );
+				if ( false !== $position ) {
+					$start = $position;
+					$end   = $position + strlen( $post_title );
+					break;
+				}
+			}
+
+			foreach ( $chapters as $needle ) {
+				$position = strpos( $text, $needle );
+
+				while ( false !== $position ) {
+					if ( $same_title || $position < $start || $position + strlen( $needle ) > $end ) {
+						return true;
+					}
+					$position = strpos( $text, $needle, $position + 1 );
+				}
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -321,15 +376,31 @@ class PChap_SEO {
 	}
 
 	/**
-	 * Text of a title, without tags and entities.
+	 * Forms a title takes in the title of an SEO plugin: as it is, and with the typographic
+	 * quotes and dashes of wptexturize() (All in One SEO, The SEO Framework).
 	 *
-	 * @param string $text Title.
+	 * @param string $title Title.
+	 * @return string[] Decoded titles, without duplicates and empty ones.
+	 */
+	private function get_comparable_titles( $title ) {
+		$titles = array( $this->decode_title( $title ), $this->decode_title( wptexturize( $title ) ) );
+
+		return array_unique( array_filter( $titles, 'strlen' ) );
+	}
+
+	/**
+	 * Title without entities, however many times it was escaped, to compare it with another one.
+	 *
+	 * @param string $title Title.
 	 * @return string
 	 */
-	private function to_plain_text( $text ) {
-		$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	private function decode_title( $title ) {
+		do {
+			$encoded = $title;
+			$title   = html_entity_decode( $encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		} while ( $title !== $encoded );
 
-		return str_replace( "\xc2\xa0", ' ', $text );
+		return str_replace( "\xc2\xa0", ' ', $title );
 	}
 
 	/**
@@ -340,12 +411,16 @@ class PChap_SEO {
 	 * @return int[]|null Array( byte offset, byte length ), or null.
 	 */
 	private function find_post_title( $haystack, $post_title ) {
-		$needles = array(
+		// All in One SEO and The SEO Framework give the typographic quotes as characters.
+		$texturized = $this->decode_title( wptexturize( $post_title ) );
+		$needles    = array(
 			$post_title,
 			esc_html( $post_title ),
 			wptexturize( $post_title ),
 			esc_html( wptexturize( $post_title ) ),
 			wp_specialchars_decode( $post_title ),
+			$texturized,
+			esc_html( $texturized ),
 		);
 
 		foreach ( array_unique( $needles ) as $needle ) {

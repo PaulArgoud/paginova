@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the internal structure and data flow of the Paginova plugin (version 2.3.2, slug `paginova`), named Multipage (`sgr-nextpage-titles`) up to 1.7.1 and Post Chapters (`post-chapters`) from 2.0.0 to 2.1.0.
+This document describes the internal structure and data flow of the Paginova plugin (version 2.3.3, slug `paginova`), named Multipage (`sgr-nextpage-titles`) up to 1.7.1 and Post Chapters (`post-chapters`) from 2.0.0 to 2.1.0.
 
 ## File Tree
 
@@ -99,7 +99,7 @@ paginova/                            # Plugin folder (repository clone and relea
 1. WordPress loads paginova.php
    │
    ├── pchap_is_post_chapters_active()? → only an admin notice, nothing else is declared
-   ├── Defines PCHAP_VERSION ('2.3.2') and PCHAP__PLUGIN_FILE
+   ├── Defines PCHAP_VERSION ('2.3.3') and PCHAP__PLUGIN_FILE
    ├── pchap_is_multipage_active()? → only an admin notice, nothing else is loaded
    ├── require class-pchap.php
    └── pchap() → PChap::instance()
@@ -223,11 +223,11 @@ What each integration changes, checked on the real plugins by `bin/check-seo.sh`
 |--------|-------|--------|
 | Yoast SEO | `wpseo_replacements`, `wpseo_adjacent_rel_url`, `wpseo_canonical`, `wpseo_opengraph_url`, `wpseo_schema_webpage` | `%%page%%` = separator + chapter title; no Yoast rel prev/next; canonical, `og:url` and schema WebPage `url` of chapters 2+ are the chapter URL (a canonical set by the user is kept; the schema `@id`s are kept) |
 | Rank Math | `rank_math/replacements`, `rank_math/frontend/disable_adjacent_rel_links`, `rank_math/opengraph/{facebook,twitter}/*_title` | `%page%` = separator + chapter title; no Rank Math rel prev/next; the chapter title in the Open Graph and Twitter titles |
-| SEOPress | `seopress_context_paged`, `seopress_get_tag_page_value`, `seopress_titles_title`, `seopress_social_og_title`, `seopress_social_twitter_card_title`, `seopress_titles_canonical` | `%%page%%` filled on chapters (legacy variables and Tags engine); the chapter title goes after `%%post_title%%` in the title templates (SEOPress filters the template, before its variables); the canonical tag (SEOPress filters the whole tag) is the chapter URL |
+| SEOPress | `seopress_context_paged`, `seopress_get_tag_page_value`, `seopress_titles_title`, `seopress_social_og_title`, `seopress_social_twitter_card_title`, `seopress_titles_canonical` | `%%page%%` filled on chapters (legacy variables and Tags engine); the chapter title goes after `%%post_title%%` in a title template, or after the title of the post in a finished title; SEOPress prints both as is, so it is escaped here; in the social tags (SEOPress filters the whole tag) only the `content` attribute is completed; the canonical tag (SEOPress filters the whole tag) is the chapter URL |
 | All in One SEO | `aioseo_title`, `aioseo_description`, `aioseo_robots_meta`, `aioseo_prev_link`, `aioseo_next_link`, `aioseo_schema_output` | The chapter title replaces the "Page N" suffix of the paged format, descriptions lose it; chapters get the robots of the post instead of AIOSEO's default "noindex paginated pages" (the settings of the post, its post type or the global ones are read like `Meta\Robots` does, and left alone when unreadable); no AIOSEO rel prev/next; schema WebPage `url` is the chapter URL |
 | The SEO Framework | `the_seo_framework_meta_render_data` | No rel prev/next of its own; the chapter title in the Open Graph and Twitter titles (its `<title>` is handled by the common filter) |
 
-SEO plugins receive the plain-text title from `pchap_get_subpage_title_text()`.
+The chapter title comes from `pchap_get_subpage_title_text()` as plain text: escape it (`esc_html()`, or `ensure_chapter_title( $title, true )`) wherever the SEO plugin prints the value without escaping it. `has_chapter_title()` tells whether a title already has it, escaped, texturized or not, outside the title of the post.
 
 The WordPress core sitemap (`wp-sitemap.xml`) lists the URL of each post, never the chapters, like the SEO plugin sitemaps and like posts split with core page breaks. Chapters are reached through the table of contents and the rel links.
 

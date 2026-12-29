@@ -4,7 +4,7 @@ Tags: chapters, pagination, nextpage, page break, long posts
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -44,7 +44,7 @@ The content before the first chapter becomes the intro page. A chapter without a
 
 = Credits =
 
-Paginova is the continuation of Multipage, created by Sergio De Falco (SGr33n, Envire Web Solutions), who developed it up to version 1.5.12. Paul Argoud ([paul.argoud.net](https://paul.argoud.net/)) maintained it from 1.5.13, renamed it Post Chapters in 2.0.0 and Paginova in 2.2.0. Development happens on [GitHub](https://github.com/PaulArgoud/paginova).
+Paginova is developed by Paul Argoud ([paul.argoud.net](https://paul.argoud.net/)) on [GitHub](https://github.com/PaulArgoud/paginova). It started from the Multipage plugin by Sergio De Falco.
 
 == Installation ==
 
@@ -81,7 +81,7 @@ Yes: Yoast SEO, Rank Math, SEOPress, All in One SEO and The SEO Framework. On ch
 
 = Which plugins is it tested with? =
 
-On WordPress 7.2 with Ipsum and Twenty Twenty-Five, in December 2026: Yoast SEO 29.0, Rank Math 1.0.284, SEOPress 10.4, All in One SEO 5.0.6.2 and The SEO Framework 5.2.3. On WordPress 7.1.4, in November 2026: Redis Object Cache 3.0.0 (with Redis 7) and Elementor 4.4.0. With each SEO plugin, a chapter has its own title, canonical URL and Open Graph URL, one pair of `rel=prev` / `rel=next` links, and is not set to `noindex` as a "paginated page". The WordPress core sitemap works as before. Custom post types, flat or hierarchical, work like posts. Elementor works with its Canvas and Full Width templates for posts written in the block or classic editor; posts built with the Elementor editor are not split (see the next question). Divi, Beaver Builder, Bricks, Elementor Pro theme templates and e-commerce templates that render the post content themselves are not tested. If a plugin misbehaves with a chapter, please open an issue on [GitHub](https://github.com/PaulArgoud/paginova/issues).
+On WordPress 7.2, in December 2026: Yoast SEO 29.1, Rank Math 1.0.285, SEOPress 10.5.2, All in One SEO 5.0.7 and The SEO Framework 5.2.3. On WordPress 7.1.4, in November 2026: Redis Object Cache 3.0.0 (with Redis 7) and Elementor 4.4.0. With each SEO plugin, a chapter has its own title, canonical URL and Open Graph URL, one pair of `rel=prev` / `rel=next` links, and is not set to `noindex` as a "paginated page". The WordPress core sitemap works as before. Custom post types, flat or hierarchical, work like posts. Elementor works with its Canvas and Full Width templates for posts written in the block or classic editor; posts built with the Elementor editor are not split (see the next question). Divi, Beaver Builder, Bricks, Elementor Pro theme templates and e-commerce templates that render the post content themselves are not tested. If a plugin misbehaves with a chapter, please open an issue on [GitHub](https://github.com/PaulArgoud/paginova/issues).
 
 = Does it work with custom post types? =
 
@@ -107,6 +107,17 @@ WordPress redirects the visitor to the first page of the post, as it does for po
 4. The Chapters panel of the editor: the chapters of the post, and the button that turns its headings into chapters.
 
 == Changelog ==
+
+= 2.3.3 =
+Release Date: December 29th, 2026
+
+Security fix for sites that use SEOPress: please update.
+
+* Security: with SEOPress, the title of a chapter is now escaped in the title of the page and in the sharing titles.
+* Fixed: with SEOPress, the sharing titles had the title of the chapter twice when it contains an apostrophe, a quotation mark or an ampersand.
+* Fixed: with an SEO plugin, a chapter whose title is part of the title of the post had no title of its own.
+* Fixed: with The SEO Framework, the title of the chapter came after the name of the site when the title of the post has an apostrophe or a quotation mark.
+* Tested with the current versions of the five SEO plugins.
 
 = 2.3.2 =
 Release Date: December 8th, 2026
@@ -182,11 +193,14 @@ Release Date: November 7th, 2026
 Security and reliability fixes of Multipage, released on GitHub.
 
 = 1.5.12 and earlier =
-Multipage by Sergio De Falco, on WordPress.org.
+Multipage, on WordPress.org.
 
 The full history is in [CHANGELOG.md](https://github.com/PaulArgoud/paginova/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 2.3.3 =
+Security fix for sites that use SEOPress: chapter titles are now escaped in the page title and in the sharing titles.
 
 = 2.3.2 =
 The table of contents on the right or on the left stays in the column of text on wide screens. Code matching its HTML must allow for the new div.mpp-toc-float wrapper.

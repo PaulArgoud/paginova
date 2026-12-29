@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Paginova 2.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/PaulArgoud/paginova/issues\n"
-"POT-Creation-Date: 2026-11-13T12:54:45+00:00\n"
+"POT-Creation-Date: 2026-12-29T21:19:37+00:00\n"
 "PO-Revision-Date: 2026-11-07 20:54+0000\n"
 "Last-Translator: Multipage contributors\n"
 "Language-Team: French (France)\n"
@@ -34,34 +34,34 @@ msgstr "Découpez vos longs articles en chapitres, chacun sur sa propre page ave
 
 #. Author of the plugin
 #: paginova.php
-msgid "Paul ARGOUD, based on Multipage by SGr33n (aka Sergio De Falco, Envire Web Solutions)."
-msgstr "Paul ARGOUD, d’après Multipage de SGr33n (alias Sergio De Falco, Envire Web Solutions)."
+msgid "Paul ARGOUD"
+msgstr "Paul ARGOUD"
 
 #. Author URI of the plugin
 #: paginova.php
 msgid "https://paul.argoud.net"
 msgstr "https://paul.argoud.net"
 
-#: class-pchap.php:620 inc/admin/admin-settings.php:152
+#: class-pchap.php:625 inc/admin/admin-settings.php:152
 msgid "Intro"
 msgstr "Introduction"
 
 #. translators: %d: chapter number.
-#: class-pchap.php:628
+#: class-pchap.php:633
 #, php-format
 msgid "Chapter %d"
 msgstr "Chapitre %d"
 
 #. translators: %: chapter number (literal percent sign, replaced by the number).
-#: class-pchap.php:1320
+#: class-pchap.php:1325
 msgid "Chapter %"
 msgstr "Chapitre %"
 
-#: class-pchap.php:1337
+#: class-pchap.php:1342
 msgid "Chapter navigation"
 msgstr "Navigation des chapitres"
 
-#: class-pchap.php:1371 inc/admin/admin-settings.php:123
+#: class-pchap.php:1376 inc/admin/admin-settings.php:123
 msgid "Table of contents"
 msgstr "Table des matières"
 
@@ -299,6 +299,18 @@ msgstr "Désactiver les boutons TinyMCE"
 msgid "Disable the TinyMCE Chapter button in the classic editor. Leave unchecked unless you experience editor conflicts."
 msgstr "Désactive le bouton Chapitre de TinyMCE dans l’éditeur classique. Laissez cette case décochée, sauf en cas de conflit avec l’éditeur."
 
+#: inc/pchap-load.php:62 paginova.php:80
+msgid "Paginova is not running yet."
+msgstr "Paginova n’est pas encore actif."
+
+#: inc/pchap-load.php:63
+msgid "Deactivate Multipage: Paginova replaces it and takes over its settings and content."
+msgstr "Désactivez Multipage : Paginova le remplace et reprend ses réglages et ses contenus."
+
+#: inc/pchap-load.php:64
+msgid "To remove Multipage afterwards, delete its folder from the server rather than from the Plugins screen: Multipage 1.5.15 and later erase, when deleted from the Plugins screen, the settings and the chapter index that Paginova uses."
+msgstr "Pour supprimer ensuite Multipage, effacez son dossier sur le serveur plutôt que depuis l’écran Extensions : supprimés depuis l’écran Extensions, Multipage 1.5.15 et les versions suivantes effacent les réglages et l’index des chapitres utilisés par Paginova."
+
 #: inc/pchap-options.php:170
 msgid "Highest"
 msgstr "Très haute"
@@ -381,53 +393,41 @@ msgstr "masqué — Masquer les libellés et n’afficher que le titre du chapit
 msgid "An invalid value was submitted for the %s setting. The previous value was kept."
 msgstr "Une valeur non valide a été envoyée pour le réglage %s. La valeur précédente a été conservée."
 
-#: inc/pchap-template.php:215
+#: inc/pchap-template.php:236
 msgid "Next page"
 msgstr "Page suivante"
 
-#: inc/pchap-template.php:216
+#: inc/pchap-template.php:237
 msgid "Previous page"
 msgstr "Page précédente"
 
 #. translators: %s: link to the next chapter.
-#: inc/pchap-template.php:244
+#: inc/pchap-template.php:265
 #, php-format
 msgid "Continue: %s"
 msgstr "Continuer : %s"
 
 #. translators: %s: link to the first chapter.
-#: inc/pchap-template.php:248
+#: inc/pchap-template.php:269
 #, php-format
 msgid "Back to: %s"
 msgstr "Retour à : %s"
 
-#: inc/pchap-template.php:398
+#: inc/pchap-template.php:426
 msgid "Comments"
 msgstr "Commentaires"
 
-#: inc/pchap-template.php:420
+#: inc/pchap-template.php:448
 msgid "Contents"
 msgstr "Sommaire"
 
-#: paginova.php:83 paginova.php:145
-msgid "Paginova is not running yet."
-msgstr "Paginova n’est pas encore actif."
-
-#: paginova.php:84
+#: paginova.php:81
 msgid "Deactivate Post Chapters: Paginova is its new name and takes over its settings and content."
 msgstr "Désactivez Post Chapters : Paginova est son nouveau nom et reprend ses réglages et ses contenus."
 
-#: paginova.php:85
+#: paginova.php:82
 msgid "To remove Post Chapters afterwards, delete its folder from the server rather than from the Plugins screen: deleting it from the Plugins screen erases the settings and the chapter index that Paginova uses."
 msgstr "Pour supprimer ensuite Post Chapters, effacez son dossier sur le serveur plutôt que depuis l’écran Extensions : le supprimer depuis l’écran Extensions efface les réglages et l’index des chapitres utilisés par Paginova."
-
-#: paginova.php:146
-msgid "Deactivate Multipage: Paginova replaces it and takes over its settings and content."
-msgstr "Désactivez Multipage : Paginova le remplace et reprend ses réglages et ses contenus."
-
-#: paginova.php:147
-msgid "To remove Multipage afterwards, delete its folder from the server rather than from the Plugins screen: Multipage 1.5.15 and later erase, when deleted from the Plugins screen, the settings and the chapter index that Paginova uses."
-msgstr "Pour supprimer ensuite Multipage, effacez son dossier sur le serveur plutôt que depuis l’écran Extensions : supprimés depuis l’écran Extensions, Multipage 1.5.15 et les versions suivantes effacent les réglages et l’index des chapitres utilisés par Paginova."
 
 #: blocks/subpage/index.js:121
 msgid "Write chapter title…"

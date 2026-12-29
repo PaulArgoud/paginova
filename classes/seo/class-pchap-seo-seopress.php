@@ -34,8 +34,8 @@ class PChap_SEO_SEOPress extends PChap_SEO_Integration {
 		add_filter( 'seopress_context_paged', array( $this, 'filter_context_paged' ) );
 		add_filter( 'seopress_get_tag_page_value', array( $this, 'filter_tag_page_value' ), 10, 1 );
 		add_filter( 'seopress_titles_title', array( $this, 'filter_title' ), 10, 2 );
-		add_filter( 'seopress_social_og_title', array( $this, 'filter_title' ), 10, 1 );
-		add_filter( 'seopress_social_twitter_card_title', array( $this, 'filter_title' ), 10, 1 );
+		add_filter( 'seopress_social_og_title', array( $this, 'filter_social_title' ), 10, 1 );
+		add_filter( 'seopress_social_twitter_card_title', array( $this, 'filter_social_title' ), 10, 1 );
 		add_filter( 'seopress_titles_canonical', array( $this, 'filter_canonical' ), 10, 1 );
 	}
 
@@ -85,36 +85,59 @@ class PChap_SEO_SEOPress extends PChap_SEO_Integration {
 	}
 
 	/**
-	 * Titles of the chapter (document, Open Graph, Twitter).
+	 * Title of the chapter (document).
 	 *
-	 * SEOPress filters the title template, before it replaces its variables. The default
-	 * template has no %%page%% variable, so the chapter title goes after %%post_title%%.
+	 * SEOPress filters the title it is about to print, as HTML and without escaping it again:
+	 * either its template, before the variables are replaced, or the finished title. The
+	 * default template has no %%page%% variable, so the chapter title goes after
+	 * %%post_title%%. Whatever is added here must be escaped.
 	 *
-	 * @param string $title   The title, or its template.
+	 * @param string $title   The title, or its template (HTML).
 	 * @param mixed  $context Optional. What the title is built for.
 	 * @return string
 	 */
 	public function filter_title( $title, $context = null ) {
 		$chapter = $this->seo->get_subpage_title( $context );
 
-		if ( ! is_string( $title ) || '' === $title || '' === $chapter || false !== strpos( $title, '%%page%%' ) || false !== strpos( $title, $chapter ) ) {
+		if ( ! is_string( $title ) || '' === $title || '' === $chapter || false !== strpos( $title, '%%page%%' ) || $this->seo->has_chapter_title( $title, $context ) ) {
 			return $title;
 		}
 
 		$variable = '%%post_title%%';
 		$position = strpos( $title, $variable );
 		if ( false !== $position ) {
-			$addition = $variable . ' %%sep%% ' . str_replace( '%%', '%', $chapter );
+			$addition = $variable . ' %%sep%% ' . esc_html( str_replace( '%%', '%', $chapter ) );
 
 			return substr_replace( $title, $addition, $position, strlen( $variable ) );
 		}
 
-		// Another template: its variables are SEOPress's business. A title without variables is text.
+		// Another template: its variables are SEOPress's business.
 		if ( false !== strpos( $title, '%%' ) ) {
 			return $title;
 		}
 
-		return $this->seo->ensure_chapter_title( $title, false, $context );
+		return $this->seo->ensure_chapter_title( $title, true, $context );
+	}
+
+	/**
+	 * Titles of the chapter for the social networks (Open Graph, Twitter).
+	 *
+	 * SEOPress filters the whole `<meta property="og:title" content="...">` tag, already
+	 * escaped, and prints it as is. Only its content attribute is a title.
+	 *
+	 * @since 2.3.3
+	 *
+	 * @param string $tag The meta tag.
+	 * @return string
+	 */
+	public function filter_social_title( $tag ) {
+		if ( ! is_string( $tag ) || ! preg_match( '/\scontent="([^"]*)"/', $tag, $match, PREG_OFFSET_CAPTURE ) ) {
+			return $this->filter_title( $tag );
+		}
+
+		list( $content, $offset ) = $match[1];
+
+		return substr_replace( $tag, $this->seo->ensure_chapter_title( $content, true ), $offset, strlen( $content ) );
 	}
 
 	/**
